@@ -275,15 +275,22 @@
                     <div class="request-meta">
                         @if ($joinRequest->requirementFile)
                             <div class="meta-item">
+                                <svg class="size-3.5 text-[#2160f5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                                </svg>
                                 <a href="{{ route('join-requests.file', $joinRequest->request_id) }}" target="_blank" rel="noopener" class="file-name hover:underline">
                                     {{ $joinRequest->requirementFile->file_name }}
                                 </a>
                             </div>
                         @endif
 
-                        <div class="meta-item">
+                        <div class="meta-item font-mono tabular-nums">
+                            <svg class="size-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
                             <span>
-                                Applied {{ $joinRequest->request_date ? \Carbon\Carbon::parse($joinRequest->request_date)->format('Y-m-d') : '-' }}
+                                Applied {{ $joinRequest->request_date ? $joinRequest->request_date->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
                             </span>
                         </div>
                     </div>
@@ -356,15 +363,22 @@
                     <div class="request-meta">
                         @if ($joinRequest->requirementFile)
                             <div class="meta-item">
+                                <svg class="size-3.5 text-[#2160f5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                                </svg>
                                 <a href="{{ route('join-requests.file', $joinRequest->request_id) }}" target="_blank" rel="noopener" class="file-name hover:underline">
                                     {{ $joinRequest->requirementFile->file_name }}
                                 </a>
                             </div>
                         @endif
 
-                        <div class="meta-item">
+                        <div class="meta-item font-mono tabular-nums">
+                            <svg class="size-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
                             <span>
-                                Applied {{ $joinRequest->request_date ? \Carbon\Carbon::parse($joinRequest->request_date)->format('Y-m-d') : '-' }}
+                                Applied {{ $joinRequest->request_date ? $joinRequest->request_date->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
                             </span>
                         </div>
                     </div>

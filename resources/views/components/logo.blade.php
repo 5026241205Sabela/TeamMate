@@ -33,7 +33,7 @@
         <path fill="#38BDF8" d="M56 128 H92 V200 H56 Z M164 128 H200 V200 H164 Z" />
     </svg>
 
-    <span class="{{ $textSize }} font-bold tracking-tight {{ $isDark ? 'text-white' : 'text-navy-900' }}">
+    <span class="{{ $textSize }} font-display font-extrabold tracking-tight {{ $isDark ? 'text-white' : 'text-navy-900' }}">
         TeamMate<span class="text-sky-500">.</span>
     </span>
 </span>

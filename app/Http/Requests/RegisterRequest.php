@@ -43,7 +43,10 @@ class RegisterRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique(Account::class, 'email')->where(
-                    fn ($query) => $query->where('verification_status', '!=', 'rejected')
+                    fn ($query) => $query->where(
+                        fn ($nested) => $nested->whereNull('verification_status')
+                            ->orWhere('verification_status', '!=', 'rejected')
+                    )
                 ),
             ],
             'phone' => ['required', 'string', 'regex:/^\+?[0-9]{9,15}$/'],
@@ -54,7 +57,10 @@ class RegisterRequest extends FormRequest
                 'alpha_num',
                 'max:30',
                 Rule::unique(Account::class, 'nim')->where(
-                    fn ($query) => $query->where('verification_status', '!=', 'rejected')
+                    fn ($query) => $query->where(
+                        fn ($nested) => $nested->whereNull('verification_status')
+                            ->orWhere('verification_status', '!=', 'rejected')
+                    )
                 ),
             ],
             'ktm' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],

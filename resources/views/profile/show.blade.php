@@ -41,8 +41,8 @@
                 </div>
                 <div>
                     <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Email Verified At</dt>
-                    <dd class="mt-1 font-semibold text-navy-900">
-                        {{ $account->email_verified_at ? $account->email_verified_at->format('d M Y, H:i') : '-' }}
+                    <dd class="mt-1 font-mono font-semibold text-navy-900 tabular-nums">
+                        {{ $account->email_verified_at ? $account->email_verified_at->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
                     </dd>
                 </div>
             </dl>

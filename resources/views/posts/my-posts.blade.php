@@ -1,108 +1,116 @@
-
 @extends('layouts.app')
 
-@section('title', 'My Posts')
+@section('title', 'My Posts | TeamMate')
 
 @section('content')
-<header class="page-header">
-    <h1>My Posts</h1>
-    <p>Manage and update your competition posts.</p>
-</header>
-
-<section class="page-body">
-
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
+    <header class="page-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1>My Posts</h1>
+            <p>Manage and update your competition recruitment posts.</p>
         </div>
-    @endif
 
-    @if (session('error'))
-        <div class="alert alert-error">
-            {{ session('error') }}
-        </div>
-    @endif
+        <a href="{{ route('posts.create') }}" class="btn-primary w-fit text-xs">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Create Post</span>
+        </a>
+    </header>
 
-    @if ($posts->isEmpty())
-        <div class="form-card" style="text-align: center;">
-            <h3>No Posts Yet</h3>
-            <p>You haven't created any competition posts.</p>
-            <a href="{{ route('posts.create') }}" class="btn btn-primary">
-                Create Post
-            </a>
-        </div>
-    @else
+    <section class="page-body space-y-5">
+        <x-form.alerts />
 
-        @foreach ($posts as $post)
-            @php
-                $hasPoster = filled($post->poster) && \Illuminate\Support\Facades\Storage::disk('public')->exists($post->poster);
-            @endphp
-            <div class="form-card" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
-
-                @if ($hasPoster)
-                    <img
-                        src="{{ asset('storage/' . $post->poster) }}"
-                        alt="Competition poster"
-                        style="width: 110px; height: 110px; object-fit: cover; border-radius: 12px; flex-shrink: 0;"
-                    >
-                @else
-                    <div style="width: 110px; height: 110px; background: #edf1f6; color: #64748b; font-size: 12px; font-weight: 600; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;">
-                        No Poster
-                    </div>
-                @endif
-
-                <div style="flex: 1;">
-                    <div style="color: #2563eb; font-size: 13px; margin-bottom: 7px;">
-                        {{ $post->category?->category_name ?? 'Uncategorized' }}
-                    </div>
-
-                    <h3 style="margin: 0 0 8px;">
-                        {{ $post->title }}
-                    </h3>
-
-                    <p style="margin: 0 0 8px; color: #71819b; font-size: 13px;">
-                        {{ $post->date_created }}
-                    </p>
-
-                    <span style="font-size: 13px;">
-                        Status:
-                        <strong>
-                            {{ match ($post->post_status) {
-                                'active' => 'Still Looking',
-                                'closed' => 'Done Accepting',
-                                'completed' => 'Found a TeamMate',
-                                default => ucfirst($post->post_status),
-                            } }}
-                        </strong>
-                    </span>
-
-                    @if ($post->post_status === 'completed' && $post->deletion_schedule)
-                        <p style="margin: 6px 0 0; color: #2160f5; font-size: 12px;">
-                            Terhapus otomatis pada {{ $post->deletion_schedule->format('d M Y, H:i') }}
-                        </p>
-                    @endif
-                </div>
-
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <a
-                        href="{{ route('posts.show', $post->post_id) }}"
-                        class="btn"
-                    >
-                        View Detail
-                    </a>
-
-                    <a
-                        href="{{ route('posts.edit', $post->post_id) }}"
-                        class="btn btn-primary"
-                    >
-                        Edit
-                    </a>
-                </div>
-
+        @if ($posts->isEmpty())
+            <div class="card flex flex-col items-center p-12 text-center">
+                <span class="flex size-12 items-center justify-center rounded-2xl bg-navy-50 text-[#2160f5] ring-1 ring-navy-100">
+                    <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="2.5" />
+                        <path stroke-linecap="round" d="M8 9h8M8 13h8M8 17h5" />
+                    </svg>
+                </span>
+                <h2 class="mt-4 text-lg font-bold text-navy-900">No Posts Yet</h2>
+                <p class="mt-1 max-w-sm text-sm text-slate-600">You haven't created any competition posts yet. Publish one to start finding teammates.</p>
+                <a href="{{ route('posts.create') }}" class="btn-primary mt-5">
+                    Create Post
+                </a>
             </div>
-        @endforeach
+        @else
+            <div class="space-y-4">
+                @foreach ($posts as $post)
+                    @php
+                        $posterUrl = $post->posterUrl();
+                        $statusBadge = match ($post->post_status) {
+                            'active' => ['label' => 'Still Looking', 'classes' => 'bg-[#e6f9ec] text-[#139447]', 'dot' => 'bg-[#139447]'],
+                            'closed' => ['label' => 'Done Accepting', 'classes' => 'bg-amber-50 text-amber-800', 'dot' => 'bg-amber-600'],
+                            'completed' => ['label' => 'Found a TeamMate', 'classes' => 'bg-sky-50 text-sky-900', 'dot' => 'bg-[#2160f5]'],
+                            default => ['label' => ucfirst($post->post_status), 'classes' => 'bg-slate-100 text-slate-700', 'dot' => 'bg-slate-500'],
+                        };
+                    @endphp
 
-    @endif
+                    <article class="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
+                        @if ($posterUrl)
+                            <img
+                                src="{{ $posterUrl }}"
+                                alt="Poster {{ $post->title }}"
+                                class="h-28 w-full shrink-0 rounded-xl border border-slate-200 object-cover sm:size-28"
+                                loading="lazy"
+                            >
+                        @else
+                            <div class="flex h-28 w-full shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-400 sm:size-28">
+                                <svg class="size-6 stroke-[1.6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                                    <circle cx="8.5" cy="9.5" r="1.5" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
+                                </svg>
+                                <span class="text-[10px] font-semibold tracking-wide uppercase">No Poster</span>
+                            </div>
+                        @endif
 
-</section>
+                        <div class="min-w-0 flex-1 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="rounded-md bg-navy-50 px-2.5 py-0.5 text-xs font-semibold text-[#2160f5]">
+                                    {{ $post->category?->category_name ?? 'Uncategorized' }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $statusBadge['classes'] }}">
+                                    <span class="size-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
+                                    {{ $statusBadge['label'] }}
+                                </span>
+                            </div>
+
+                            <h3 class="truncate text-base font-bold text-navy-900">
+                                <a href="{{ route('posts.show', $post->post_id) }}" class="hover:text-[#2160f5]">
+                                    {{ $post->title }}
+                                </a>
+                            </h3>
+
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                                <span class="inline-flex items-center gap-1.5 font-mono tabular-nums">
+                                    <svg class="size-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                                        <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                                    </svg>
+                                    {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
+                                </span>
+
+                                @if ($post->post_status === 'completed' && $post->deletion_schedule)
+                                    <span class="font-medium text-[#2160f5]">
+                                        Terhapus otomatis: {{ $post->deletion_schedule->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                            <a href="{{ route('posts.show', $post->post_id) }}" class="btn text-xs">
+                                View Detail
+                            </a>
+                            <a href="{{ route('posts.edit', $post->post_id) }}" class="btn-primary text-xs">
+                                Edit
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
 @endsection

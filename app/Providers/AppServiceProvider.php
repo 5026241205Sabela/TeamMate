@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +35,21 @@ class AppServiceProvider extends ServiceProvider
                 $appKey,
                 ...(config('app.previous_keys') ?? []),
             ])));
+        });
+
+        // Sign the relative verification path so links work across localhost and 127.0.0.1.
+        VerifyEmail::createUrlUsing(function (object $notifiable): string {
+            $relativeSignedUrl = URL::temporarySignedRoute(
+                'verification.verify',
+                now()->addMinutes((int) config('auth.verification.expire', 60)),
+                [
+                    'id' => $notifiable->getKey(),
+                    'hash' => sha1($notifiable->getEmailForVerification()),
+                ],
+                absolute: false,
+            );
+
+            return rtrim(url('/'), '/').$relativeSignedUrl;
         });
 
         VerifyEmail::toMailUsing(function (object $notifiable, string $url): MailMessage {

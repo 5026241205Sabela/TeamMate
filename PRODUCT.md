@@ -40,7 +40,7 @@ Digunakan oleh mahasiswa saat musim pendaftaran lomba nasional/internasional (GE
 
 - 4 kategori kompetisi aktif di basis data (`Teknologi`, `Bisnis`, `Desain`, `Sosial`).
 - Data lowongan kompetisi nyata di tabel `posts` beserta poster, kriteria anggota, dan identitas pembuat (`accounts`).
-- Komponen mark vektor kustom di `public/logo-mark.svg`, `public/favicon.svg`, dan `resources/views/components/logo.blade.php`.
+- Komponen mark vektor kustom di `public/favicon.svg` dan `resources/views/components/logo.blade.php`.
 
 ## Product Principles
 

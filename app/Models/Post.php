@@ -59,6 +59,42 @@ class Post extends Model
     }
 
     /**
+     * Resolve the local filesystem path for the uploaded competition poster, if it exists.
+     */
+    public function resolvePosterPath(): ?string
+    {
+        if (! filled($this->poster)) {
+            return null;
+        }
+
+        foreach (['public', 'local'] as $disk) {
+            if (Storage::disk($disk)->exists($this->poster)) {
+                return Storage::disk($disk)->path($this->poster);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Determine whether the competition poster file exists on storage.
+     */
+    public function hasPosterFile(): bool
+    {
+        return $this->resolvePosterPath() !== null;
+    }
+
+    /**
+     * Return the application route URL for serving the competition poster, or null when unavailable.
+     */
+    public function posterUrl(): ?string
+    {
+        return $this->hasPosterFile()
+            ? route('posts.poster', $this->post_id)
+            : null;
+    }
+
+    /**
      * Delete the post along with all related join requests, requirement files, reports, and stored files.
      */
     public function deleteWithRelations(): void

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 class CompetitionPostController extends Controller
@@ -71,6 +72,20 @@ class CompetitionPostController extends Controller
             'post' => $post,
             'isOwner' => $isOwner,
             'existingRequest' => $existingRequest,
+        ]);
+    }
+
+    /**
+     * Stream the uploaded competition poster directly from storage without requiring public/storage symlinks.
+     */
+    public function poster(Post $post): BinaryFileResponse
+    {
+        $path = $post->resolvePosterPath();
+
+        abort_unless($path !== null, 404);
+
+        return response()->file($path, [
+            'Cache-Control' => 'public, max-age=3600',
         ]);
     }
 

@@ -4,8 +4,10 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
+    --font-display: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     --color-navy-50: #eef3fb;
     --color-navy-100: #d6e2f5;
@@ -21,6 +23,18 @@
 @layer base {
     html {
         scrollbar-color: var(--color-navy-100) transparent;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     ::selection {
@@ -45,27 +59,40 @@
     }
 
     /* Buttons: lift on hover, press on click, ink ripple from the pointer. */
+    .btn,
     .btn-primary,
-    .btn-secondary {
-        @apply relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-2.5 text-sm font-semibold select-none focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
+    .btn-secondary,
+    .btn-danger {
+        @apply relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2.5 text-sm font-semibold select-none focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
         transition:
             translate 200ms var(--ease-out-expo),
             scale 120ms var(--ease-out-expo),
             background-color 200ms,
             border-color 200ms,
+            color 200ms,
             box-shadow 200ms;
     }
 
+    .btn {
+        @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-navy-900;
+    }
+
     .btn-primary {
-        @apply bg-[#2160f5] text-white shadow-sm hover:-translate-y-0.5 hover:bg-[#1b52d4] hover:shadow-md;
+        @apply border border-[#2160f5] bg-[#2160f5] text-white shadow-xs hover:-translate-y-0.5 hover:border-[#1b52d4] hover:bg-[#1b52d4] hover:shadow-md;
     }
 
     .btn-secondary {
         @apply border border-sky-200 bg-sky-50 text-navy-900 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-100;
     }
 
+    .btn-danger {
+        @apply border border-red-200 bg-red-50 text-red-700 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-100;
+    }
+
+    .btn:active,
     .btn-primary:active,
-    .btn-secondary:active {
+    .btn-secondary:active,
+    .btn-danger:active {
         translate: 0 0;
         scale: 0.96;
         transition-duration: 80ms;

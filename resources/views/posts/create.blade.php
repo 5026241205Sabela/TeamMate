@@ -9,24 +9,7 @@
     </header>
 
     <div class="page-body">
-        @if (session('success'))
-            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-error" role="alert">{{ session('error') }}</div>
-        @endif
-
-        @if ($errors->any())
-            <div class="alert alert-error" role="alert">
-                <strong>Please check your input:</strong>
-                <ul style="margin: 8px 0 0; padding-left: 20px;">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <x-form.alerts class="mb-6" />
 
         <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
@@ -42,7 +25,7 @@
                         id="title"
                         name="title"
                         maxlength="255"
-                        placeholder="e.g. National Business Case Competition 2025"
+                        placeholder="e.g. National Business Case Competition 2026"
                         value="{{ old('title') }}"
                         required
                     >
@@ -92,9 +75,15 @@
                     </label>
 
                     <label class="upload-box" for="poster">
-                        <span class="upload-icon">▧</span>
-                        <span class="upload-main" id="upload-label">Click to upload image</span>
-                        <span class="upload-help">PNG, JPG, WEBP — maximum 2 MB</span>
+                        <span class="upload-icon">
+                            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                                <circle cx="8.5" cy="9.5" r="1.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
+                            </svg>
+                        </span>
+                        <span class="upload-main" id="upload-label">Click to add competition poster image</span>
+                        <span class="upload-help">PNG, JPG, WEBP &mdash; maximum 2 MB</span>
                         <input
                             class="file-input"
                             type="file"
@@ -105,7 +94,16 @@
                         >
                     </label>
 
-                    <img id="poster-preview" class="poster-preview" alt="Competition poster preview">
+                    <div id="poster-preview-wrap" hidden class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <div class="mb-2.5 flex items-center justify-between gap-2">
+                            <span id="poster-file-meta" class="truncate font-mono text-xs font-medium text-slate-600"></span>
+                            <button type="button" id="poster-clear-btn" class="text-xs font-semibold text-red-600 hover:underline">
+                                Hapus Poster
+                            </button>
+                        </div>
+                        <div id="poster-preview-slot" class="flex justify-center overflow-hidden rounded-lg bg-white p-2"></div>
+                    </div>
+
                     @error('poster') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
             </section>
@@ -125,7 +123,12 @@
 
             <div class="form-actions">
                 <a href="{{ route('home') }}" class="btn">Cancel</a>
-                <button type="submit" class="btn btn-primary">Publish Post</button>
+                <button type="submit" class="btn-primary">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>Publish Post</span>
+                </button>
             </div>
         </form>
     </div>
@@ -134,25 +137,57 @@
 @push('scripts')
 <script>
     const posterInput = document.getElementById('poster');
-    const posterPreview = document.getElementById('poster-preview');
+    const previewWrap = document.getElementById('poster-preview-wrap');
+    const previewSlot = document.getElementById('poster-preview-slot');
+    const previewMeta = document.getElementById('poster-file-meta');
+    const clearButton = document.getElementById('poster-clear-btn');
     const uploadLabel = document.getElementById('upload-label');
+    let activeObjectUrl = null;
 
-    posterInput.addEventListener('change', function () {
+    function resetPosterPreview() {
+        if (activeObjectUrl) {
+            URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = null;
+        }
+        previewSlot.innerHTML = '';
+        previewMeta.textContent = '';
+        previewWrap.hidden = true;
+        uploadLabel.textContent = 'Click to add competition poster image';
+    }
+
+    posterInput?.addEventListener('change', function () {
         const file = this.files && this.files[0];
 
         if (!file) {
-            posterPreview.style.display = 'none';
-            posterPreview.removeAttribute('src');
-            uploadLabel.textContent = 'Click to upload image';
+            resetPosterPreview();
             return;
         }
 
+        if (activeObjectUrl) {
+            URL.revokeObjectURL(activeObjectUrl);
+        }
+
         uploadLabel.textContent = file.name;
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        previewMeta.textContent = `${file.name} (${sizeKb} KB)`;
 
         if (file.type.startsWith('image/')) {
-            posterPreview.src = URL.createObjectURL(file);
-            posterPreview.style.display = 'block';
+            activeObjectUrl = URL.createObjectURL(file);
+            const img = document.createElement('img');
+            img.src = activeObjectUrl;
+            img.alt = `Preview ${file.name}`;
+            img.className = 'max-h-60 w-auto max-w-full rounded-lg object-contain';
+            previewSlot.innerHTML = '';
+            previewSlot.appendChild(img);
+            previewWrap.hidden = false;
         }
+    });
+
+    clearButton?.addEventListener('click', () => {
+        if (posterInput) {
+            posterInput.value = '';
+        }
+        resetPosterPreview();
     });
 </script>
 @endpush

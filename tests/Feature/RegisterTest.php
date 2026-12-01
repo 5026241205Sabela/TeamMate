@@ -126,6 +126,8 @@ test('ktm may not be larger than 2 MB', function () {
 });
 
 test('an account rejected by admin can register again with the same email and nim', function () {
+    Storage::fake('local');
+
     $rejected = makeAccount([
         'full_name' => 'Ilham',
         'email' => 'ilham@student.test',

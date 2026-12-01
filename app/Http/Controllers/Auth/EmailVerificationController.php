@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,8 +50,8 @@ class EmailVerificationController extends Controller
             abort(403, 'Akun kamu belum disetujui oleh Admin.');
         }
 
-        if (! $account->hasVerifiedEmail()) {
-            $account->markEmailAsVerified();
+        if (! $account->hasVerifiedEmail() && $account->markEmailAsVerified()) {
+            event(new Verified($account));
         }
 
         if (Auth::id() !== $account->getKey()) {
@@ -77,7 +78,7 @@ class EmailVerificationController extends Controller
         }
 
         if (config('mail.default') === 'log') {
-            return back()->with('info', 'Email tidak dapat dikirim karena MAIL_MAILER di file .env server ini masih "'.config('mail.default').'". Ubah ke MAIL_MAILER=smtp lalu isi MAIL_USERNAME dan MAIL_PASSWORD (Gmail App Password).');
+            return back()->with('error', 'Email tidak dapat dikirim karena MAIL_MAILER di file .env server ini masih "'.config('mail.default').'". Ubah ke MAIL_MAILER=smtp lalu isi MAIL_USERNAME dan MAIL_PASSWORD (Gmail App Password).');
         }
 
         try {
@@ -85,7 +86,7 @@ class EmailVerificationController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return back()->with('info', 'Link verifikasi gagal dikirim: '.$exception->getMessage());
+            return back()->with('error', 'Link verifikasi gagal dikirim: '.$exception->getMessage());
         }
 
         return back()->with('success', 'Link verifikasi baru sudah dikirim. Periksa inbox atau folder spam kamu.');

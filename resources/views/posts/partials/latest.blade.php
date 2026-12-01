@@ -4,8 +4,7 @@
         $authorName = $post->account?->full_name ?? 'TeamMate Student';
         $universityName = $post->account?->university ?? 'University';
         $postedTime = $post->date_created ? $post->date_created->diffForHumans() : 'Just now';
-        $hasPosterFile = filled($post->poster) && \Illuminate\Support\Facades\Storage::disk('public')->exists($post->poster);
-        $posterUrl = $hasPosterFile ? \Illuminate\Support\Facades\Storage::url($post->poster) : null;
+        $posterUrl = $post->posterUrl();
         $initials = collect(explode(' ', trim($authorName)))
             ->filter()
             ->take(2)
@@ -85,41 +84,29 @@
 
 
                 <div class="mt-3.5 grid grid-cols-2 gap-2">
-
-                    {{-- VIEW DETAILS --}}
                     <a
                         href="{{ route('posts.show', $post->post_id) }}"
-                        class="btn btn-primary w-full px-2 py-2 text-xs"
+                        class="btn-primary w-full px-3 py-2 text-xs"
                     >
                         View Details
                     </a>
 
-                    {{-- APPLY / MY POST --}}
                     @if ((int) auth()->id() === (int) $post->account_id)
-
                         <a
                             href="{{ route('posts.show', $post->post_id) }}"
-                            class="btn flex w-full items-center justify-center
-                                bg-slate-100 px-2 py-2 text-xs
-                                font-semibold text-slate-600 hover:bg-slate-200"
+                            class="btn w-full bg-slate-50 px-3 py-2 text-xs text-slate-700"
                             title="Manage your post"
                         >
                             My Post
                         </a>
-
                     @else
-
                         <a
                             href="{{ route('join-requests.create', $post->post_id) }}"
-                            class="btn flex w-full items-center justify-center
-                                bg-emerald-600 px-2 py-2 text-xs
-                                font-semibold text-white hover:bg-emerald-700"
+                            class="btn-primary w-full border-emerald-600 bg-emerald-600 px-3 py-2 text-xs hover:border-emerald-700 hover:bg-emerald-700"
                         >
                             Apply
                         </a>
-
                     @endif
-
                 </div>
 
             </div>

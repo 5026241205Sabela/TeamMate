@@ -48,21 +48,26 @@
             <div class="space-y-4">
                 @forelse ($reportedPosts as $post)
                     @php
-                        $hasPoster = filled($post->poster) && \Illuminate\Support\Facades\Storage::disk('public')->exists($post->poster);
+                        $posterUrl = $post->posterUrl();
                     @endphp
 
                     <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                         <div class="grid lg:grid-cols-[16rem_1fr] lg:divide-x lg:divide-slate-200">
                             <div class="flex flex-col justify-between bg-slate-50/70 p-5">
-                                @if ($hasPoster)
+                                @if ($posterUrl)
                                     <img
-                                        src="{{ \Illuminate\Support\Facades\Storage::url($post->poster) }}"
+                                        src="{{ $posterUrl }}"
                                         alt="Poster {{ $post->title }}"
                                         class="h-36 w-full rounded-xl border border-slate-200 object-cover"
                                     >
                                 @else
-                                    <div class="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-xs font-semibold text-slate-400 uppercase">
-                                        No Poster
+                                    <div class="flex h-36 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white text-slate-400">
+                                        <svg class="size-7 stroke-[1.6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                                            <circle cx="8.5" cy="9.5" r="1.5" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
+                                        </svg>
+                                        <span class="text-[11px] font-semibold tracking-wide uppercase">No Poster</span>
                                     </div>
                                 @endif
 
@@ -98,8 +103,8 @@
                                             <div class="rounded-xl border border-red-100 bg-red-50/50 p-3 text-xs">
                                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                                     <span class="font-bold text-red-900">{{ $report->reason }}</span>
-                                                    <span class="text-slate-500">
-                                                        {{ $report->report_date ? $report->report_date->format('d M Y, H:i') : '-' }}
+                                                    <span class="font-mono text-slate-500 tabular-nums">
+                                                        {{ $report->report_date ? $report->report_date->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
                                                     </span>
                                                 </div>
                                                 <p class="mt-1 text-slate-700">{{ $report->description ?: '-' }}</p>
@@ -159,8 +164,8 @@
                             <p class="mt-1 text-xs text-slate-600">{{ $report->description ?: '-' }}</p>
                         </div>
 
-                        <span class="text-xs text-slate-500">
-                            {{ $report->report_date ? $report->report_date->format('d M Y, H:i') : '-' }}
+                        <span class="font-mono text-xs text-slate-500 tabular-nums">
+                            {{ $report->report_date ? $report->report_date->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
                         </span>
                     </div>
                 @empty

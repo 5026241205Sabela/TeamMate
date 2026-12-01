@@ -54,6 +54,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->whereNumber('id')
+    ->middleware('throttle:6,1')
     ->name('verification.verify');
 
 Route::middleware('auth')->group(function () {
@@ -102,6 +104,10 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
     Route::get('/posts/{post}', [CompetitionPostController::class, 'show'])
         ->whereNumber('post')
         ->name('posts.show');
+
+    Route::get('/posts/{post}/poster', [CompetitionPostController::class, 'poster'])
+        ->whereNumber('post')
+        ->name('posts.poster');
 
     Route::delete('/posts/{post}', [CompetitionPostController::class, 'destroy'])
         ->whereNumber('post')
