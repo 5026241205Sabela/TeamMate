@@ -2,8 +2,12 @@
 
 use App\Models\Account;
 use App\Notifications\AccountRejectedNotification;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 beforeEach(function () {
@@ -162,3 +166,56 @@ test('non-admin accounts cannot access the admin verification portal', function 
         ->get(route('admin.verifications.index'))
         ->assertForbidden();
 });
+
+test('any valid email provider can register, receive verification email after admin approval, verify across hosts, and dispatch Verified event', function (string $email, string $nim) {
+    Storage::fake('local');
+    Notification::fake();
+    Event::fake([Verified::class]);
+
+    $this->post(route('register.store'), [
+        'name' => 'Mahasiswa Baru',
+        'email' => $email,
+        'phone' => '081234567890',
+        'university' => 'Universitas Riau',
+        'student_id' => $nim,
+        'ktm' => UploadedFile::fake()->image('ktm.jpg'),
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
+    ])->assertRedirect(route('verification.notice'));
+
+    $student = Account::firstWhere('email', $email);
+    expect($student)->not->toBeNull();
+
+    $admin = makeAccount(['email' => 'admin@teammate.test', 'nim' => '0000000001', 'role' => 'admin']);
+
+    $this->actingAs($admin)
+        ->patch(route('admin.verifications.approve', $student->account_id))
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    $verifyUrl = null;
+    Notification::assertSentTo($student, VerifyEmail::class, function (VerifyEmail $notification) use ($student, &$verifyUrl): bool {
+        $mail = $notification->toMail($student);
+        $verifyUrl = $mail->actionUrl;
+
+        return $student->routeNotificationFor('mail') === $student->email;
+    });
+
+    expect($verifyUrl)->toBeString()->toContain('/email/verify/'.$student->account_id);
+
+    // Simulate clicking the verification link on a different local host (127.0.0.1 vs localhost).
+    $crossHostUrl = preg_replace('#^https?://[^/]+#', 'http://127.0.0.1:8000', (string) $verifyUrl);
+
+    auth()->logout();
+
+    $this->get((string) $crossHostUrl)
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('success');
+
+    expect($student->fresh()->hasVerifiedEmail())->toBeTrue();
+    Event::assertDispatched(Verified::class, fn (Verified $event): bool => $event->user->getAuthIdentifier() === $student->account_id);
+})->with([
+    'yahoo' => ['peserta@yahoo.co.id', '26020001'],
+    'campus plus alias' => ['tim.lomba+2026@student.unri.ac.id', '26020002'],
+    'outlook' => ['kandidat@outlook.com', '26020003'],
+]);

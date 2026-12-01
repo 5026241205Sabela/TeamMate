@@ -20,12 +20,14 @@ Dirancang dengan ketajaman papan pengumuman riset & kompetisi universitas modern
 | `--card-border` | `#e2e8f0` | Garis batas kartu dan tabel (1px solid) |
 
 ## Typography & Hierarchy
-- **Font Utama**: `'Instrument Sans'`, sans-serif geometris dengan proporsi x-height tinggi.
+- **Display / Headings (`--font-display`)**: `'Plus Jakarta Sans'` (weights `600, 700, 800`), geometris tajam dengan karakter ramah-profesional untuk judul halaman (`h1`, `h2`, `h3`), judul kartu kompetisi, dan wordmark brand.
+- **Body / UI (`--font-sans`)**: `'Instrument Sans'` (weights `400, 500, 600, 700`), sans-serif dengan x-height tinggi untuk keterbacaan paragraf, label form, dan navigasi.
+- **Data / NIM / Counters (`--font-mono`)**: `'JetBrains Mono'` (weights `400, 500, 600`) dengan `tabular-nums` untuk NIM, rasio slot, timestamp, dan badge angka.
 - **Skala & Ritme**:
-  -Judul Hero (`h1`): `clamp(2.25rem, 4vw, 3.25rem)`, `font-weight: 700`, `letter-spacing: -0.03em`, `text-wrap: balance`.
-  - Judul Bagian (`h2`): `1.75rem–1.875rem`, `font-weight: 700`, `letter-spacing: -0.02em`.
+  - Judul Hero (`h1`): `clamp(2.25rem, 4vw, 3.25rem)`, `font-weight: 700`, `letter-spacing: -0.025em`, `text-wrap: balance`.
+  - Judul Bagian (`h2`): `1.75rem–1.875rem`, `font-weight: 700`, `letter-spacing: -0.025em`.
   - Judul Kartu Kompetisi (`h3`): `1.0625rem` (`17px`), `font-weight: 700`, `line-height: 1.35`.
-  - Teks Isi: `0.875rem–1rem`, `line-height: 1.6`, lebar baca dibatasi `60–72ch`.
+  - Teks Isi (`p`): `0.875rem–1rem`, `line-height: 1.6`, `text-wrap: pretty`, lebar baca dibatasi `60–72ch`.
   - Angka & Metrik: `font-variant-numeric: tabular-nums`.
 
 ## Micro-Interactions & Motion Grammar

@@ -195,10 +195,12 @@
 
         .page-header h1 {
             margin: 0 0 6px;
+            font-family: var(--font-display);
             font-size: 25px;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
             line-height: 1.25;
+            color: #0f1f3d;
         }
 
         .page-header p {
@@ -220,13 +222,15 @@
             border-radius: 17px;
             background: #fff;
             border: 1px solid var(--line);
+            box-shadow: 0 1px 2px rgba(15, 31, 61, 0.04);
         }
 
         .field-label {
             display: block;
-            margin-bottom: 13px;
+            margin-bottom: 10px;
             font-size: 14px;
             font-weight: 600;
+            color: #0f1f3d;
         }
 
         .required { color: #ef4444; }
@@ -234,12 +238,12 @@
         .form-control {
             display: block;
             width: 100%;
-            min-height: 47px;
-            padding: 12px 15px;
-            border: 1px solid var(--line);
+            min-height: 46px;
+            padding: 11px 15px;
+            border: 1px solid #cbd5e1;
             border-radius: 12px;
             outline: none;
-            color: #263247;
+            color: #1e293b;
             background: #fff;
             font: inherit;
             font-size: 14px;
@@ -247,31 +251,37 @@
         }
 
         .form-control:focus {
-            border-color: #8eafff;
-            box-shadow: 0 0 0 3px rgba(33, 96, 245, .09);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
         }
 
-        .form-control::placeholder { color: #9aa3b1; }
-        select.form-control { color: #263247; }
-        textarea.form-control { min-height: 105px; resize: vertical; line-height: 1.5; }
+        .form-control::placeholder { color: #94a3b8; }
+        select.form-control { color: #1e293b; }
+        textarea.form-control { min-height: 108px; resize: vertical; line-height: 1.6; }
 
         .field-group { margin-bottom: 19px; }
         .field-group:last-child { margin-bottom: 0; }
 
         .upload-box {
             display: flex;
-            min-height: 160px;
+            min-height: 164px;
             align-items: center;
             justify-content: center;
             flex-direction: column;
             gap: 10px;
-            padding: 18px;
-            border: 2px dashed #dce5f2;
-            border-radius: 14px;
+            padding: 20px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
             text-align: center;
             cursor: pointer;
-            color: #415575;
-            background: #fff;
+            color: #334155;
+            background: #f8fafc;
+            transition: border-color 180ms, background-color 180ms;
+        }
+
+        .upload-box:hover {
+            border-color: #2160f5;
+            background: #eef3fb;
         }
 
         .upload-icon {
@@ -279,40 +289,32 @@
             place-items: center;
             width: 48px;
             height: 48px;
-            border-radius: 13px;
-            color: #8da2c0;
-            background: #f0f4f9;
-            font-size: 23px;
+            border-radius: 14px;
+            color: #2160f5;
+            background: #e0ecff;
         }
 
-        .upload-main { font-size: 14px; }
-        .upload-help { color: #91a2bd; font-size: 12px; }
+        .upload-main { font-size: 14px; font-weight: 600; color: #0f1f3d; }
+        .upload-help { color: #64748b; font-size: 12px; }
         .file-input { display: none; }
-
-        .poster-preview {
-            display: none;
-            max-width: 100%;
-            max-height: 220px;
-            margin-top: 14px;
-            border-radius: 10px;
-            object-fit: contain;
-        }
 
         .error-text {
             margin-top: 7px;
             color: #dc2626;
             font-size: 12px;
+            font-weight: 500;
         }
 
         .alert {
             margin-bottom: 18px;
             padding: 13px 15px;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 14px;
+            font-weight: 500;
         }
 
-        .alert-success { color: #166534; background: #dcfce7; }
-        .alert-error { color: #991b1b; background: #fee2e2; }
+        .alert-success { color: #166534; background: #dcfce7; border: 1px solid #bbf7d0; }
+        .alert-error { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; }
 
         .form-actions {
             display: flex;
@@ -321,40 +323,21 @@
             padding-bottom: 20px;
         }
 
-        .btn {
-            display: inline-flex;
-            min-height: 44px;
-            align-items: center;
-            justify-content: center;
-            padding: 0 23px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: white;
-            color: #40516c;
-            text-decoration: none;
-            font: inherit;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            border-color: var(--blue);
-            color: white;
-            background: var(--blue);
-        }
+        .mobile-logout { display: none; }
 
         @media (max-width: 760px) {
             .sidebar { position: static; width: 100%; min-height: auto; }
-            .brand { min-height: 65px; }
-            .sidebar-nav { padding: 10px 12px; }
-            .sidebar-nav .nav-link { display: inline-flex; }
-            .sidebar-nav .create-link { max-width: 220px; }
+            .brand { min-height: 62px; justify-content: space-between; padding: 0 16px; }
+            .mobile-logout { display: inline-flex; }
+            .sidebar-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; padding: 10px 12px; }
+            .sidebar-nav .nav-link { display: inline-flex; flex-shrink: 0; margin: 0; padding: 8px 12px; white-space: nowrap; }
+            .sidebar-nav .create-link { flex-shrink: 0; margin: 0; padding: 8px 14px; white-space: nowrap; }
             .nav-spacer, .profile-block { display: none; }
             .main-content { margin-left: 0; }
-            .page-header { padding: 22px 20px; }
-            .page-header h1 { font-size: 22px; }
+            .page-header { padding: 20px 16px; }
+            .page-header h1 { font-size: 21px; }
             .page-body { padding: 20px 14px; }
-            .form-card { padding: 21px 17px; }
+            .form-card { padding: 20px 16px; }
         }
     </style>
     @stack('styles')
@@ -382,9 +365,23 @@
 
 <div class="app-shell">
     <aside class="sidebar">
-        <a class="brand" href="{{ $currentAccount?->isAdmin() ? route('admin.verifications.index') : route('home') }}" aria-label="TeamMate Home">
-            <x-logo theme="dark" />
-        </a>
+        <div class="brand">
+            <a href="{{ $currentAccount?->isAdmin() ? route('admin.verifications.index') : route('home') }}" aria-label="TeamMate Home" class="text-white no-underline">
+                <x-logo theme="dark" />
+            </a>
+
+            @auth
+                <form method="POST" action="{{ route('logout') }}" class="mobile-logout">
+                    @csrf
+                    <button type="submit" class="logout-link">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            @endauth
+        </div>
 
         <nav class="sidebar-nav" aria-label="Sidebar Navigation">
             @if ($currentAccount?->isAdmin())

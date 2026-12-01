@@ -80,6 +80,22 @@ test('F4: creating a competition post saves the poster and redirects to the new 
 
     $response->assertRedirect(route('posts.show', $post->post_id))
         ->assertSessionHas('success');
+
+    $this->actingAs($owner)
+        ->get(route('posts.show', $post->post_id))
+        ->assertOk()
+        ->assertSee(route('posts.poster', $post->post_id), false);
+
+    $this->actingAs($owner)
+        ->get(route('posts.poster', $post->post_id))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/jpeg');
+
+    $postWithoutPoster = createPostForAccount($owner, ['title' => 'Post Tanpa Poster', 'poster' => null]);
+
+    $this->actingAs($owner)
+        ->get(route('posts.poster', $postWithoutPoster->post_id))
+        ->assertNotFound();
 });
 
 test('F5: post owner can delete their own post including related join requests and reports, while non-owners cannot', function () {
@@ -189,8 +205,10 @@ test('F8: non-owner student can apply with requirement file, sees PRD confirmati
         ->assertRedirect(route('posts.show', $post->post_id));
 
     $this->actingAs($owner)
+        ->followingRedirects()
         ->get(route('join-requests.create', $post->post_id))
-        ->assertRedirect(route('posts.show', $post->post_id));
+        ->assertOk()
+        ->assertSee('You cannot apply to your own post.');
 });
 
 test('F9: join requests index only lists applicants for the logged-in owner and notifies applicant on accept/decline', function () {

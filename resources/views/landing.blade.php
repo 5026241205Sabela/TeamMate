@@ -219,21 +219,25 @@
             @php
                 $features = [
                     [
+                        'key' => 'teammates',
                         'title' => 'Find Teammates',
                         'description' =>
                             'Temukan rekan satu tim berdasarkan keahlian, universitas, dan posisi yang dibutuhkan untuk mengikuti kompetisi.',
                     ],
                     [
+                        'key' => 'competitions',
                         'title' => 'Join Competitions',
                         'description' =>
                             'Jelajahi berbagai peluang kompetisi aktif di bidang teknologi, bisnis, desain, dan sosial yang sesuai dengan minat dan kemampuanmu.',
                     ],
                     [
+                        'key' => 'team',
                         'title' => 'Build Your Team',
                         'description' =>
                             'Publikasikan kebutuhan anggota tim dengan informasi lengkap, poster kompetisi, kriteria kandidat, serta pengelolaan status rekrutmen.',
                     ],
                     [
+                        'key' => 'connect',
                         'title' => 'Connect with Students',
                         'description' =>
                             'Bangun koneksi dan kolaborasi dengan mahasiswa dari berbagai jurusan dan perguruan tinggi untuk memperluas jaringan serta mengembangkan potensi bersama.',
@@ -243,9 +247,45 @@
 
             <ul class="divide-y divide-slate-200 border-y border-slate-200 bg-white">
                 @foreach ($features as $feature)
-                    <li class="feature-row grid gap-2 px-5 py-6 sm:grid-cols-[13rem_1fr] sm:items-baseline sm:gap-8">
-                        <h3 class="text-base font-bold text-navy-900">{{ $feature['title'] }}</h3>
-                        <p class="text-sm leading-relaxed text-slate-600">{{ $feature['description'] }}</p>
+                    <li class="feature-row grid gap-4 px-5 py-6 sm:grid-cols-[15rem_1fr] sm:items-start sm:gap-8">
+                        <div class="flex items-center gap-3.5">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-[#2160f5] ring-1 ring-navy-100">
+                                @switch($feature['key'])
+                                    @case('teammates')
+                                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <circle cx="10.5" cy="10.5" r="5.5" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m20 20-4.2-4.2" />
+                                            <circle cx="10.5" cy="9" r="1.6" fill="#38bdf8" stroke="none" />
+                                            <path stroke-linecap="round" d="M7.8 13.4c.7-1.1 1.7-1.6 2.7-1.6s2 .5 2.7 1.6" />
+                                        </svg>
+                                        @break
+                                    @case('competitions')
+                                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 6H4.5a1.5 1.5 0 0 0-1.5 1.5V9a3 3 0 0 0 3 3H7M17 6h2.5A1.5 1.5 0 0 1 21 7.5V9a3 3 0 0 1-3 3h-1" />
+                                            <circle cx="12" cy="8.5" r="1.4" fill="#38bdf8" stroke="none" />
+                                        </svg>
+                                        @break
+                                    @case('team')
+                                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <rect x="3" y="4" width="14" height="16" rx="2.5" />
+                                            <path stroke-linecap="round" d="M7 9h6M7 13h4" />
+                                            <circle cx="18" cy="16" r="3.5" fill="#eef3fb" stroke="#2160f5" />
+                                            <path stroke-linecap="round" d="M18 14.4v3.2M16.4 16h3.2" stroke="#0284c7" />
+                                        </svg>
+                                        @break
+                                    @default
+                                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <circle cx="9" cy="8" r="3" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+                                            <circle cx="16.5" cy="9.5" r="2.5" stroke="#0284c7" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 14.5A4.5 4.5 0 0 1 21 19" stroke="#0284c7" />
+                                        </svg>
+                                @endswitch
+                            </span>
+                            <h3 class="text-base font-bold text-navy-900">{{ $feature['title'] }}</h3>
+                        </div>
+                        <p class="text-sm leading-relaxed text-slate-600 sm:pt-1">{{ $feature['description'] }}</p>
                     </li>
                 @endforeach
             </ul>
@@ -269,10 +309,36 @@
             </div>
 
             <dl class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-[#f6f8fc]">
-                @foreach ([['Kolaborasi Lintas Disiplin', 'Menghubungkan mahasiswa dari berbagai bidang, seperti teknik, bisnis, desain, dan riset, untuk membentuk tim dengan kompetensi yang saling melengkapi.'], ['Verifikasi Kartu Tanda Mahasiswa', 'Mewajibkan setiap pendaftar mencantumkan NIM dan mengunggah Kartu Tanda Mahasiswa (KTM) sebagai upaya menjaga keamanan dan kredibilitas komunitas.'], ['Manajemen Status Lowongan', 'Memungkinkan ketua tim mengelola status rekrutmen secara fleksibel dengan pilihan Active, Closed, dan Completed sesuai perkembangan kebutuhan tim.']] as [$term, $detail])
-                    <div class="p-5">
-                        <dt class="text-sm font-bold text-navy-900">{{ $term }}</dt>
-                        <dd class="mt-1 text-sm leading-relaxed text-slate-600">{{ $detail }}</dd>
+                @foreach ([
+                    ['cross', 'Kolaborasi Lintas Disiplin', 'Menghubungkan mahasiswa dari berbagai bidang, seperti teknik, bisnis, desain, dan riset, untuk membentuk tim dengan kompetensi yang saling melengkapi.'],
+                    ['ktm', 'Verifikasi Kartu Tanda Mahasiswa', 'Mewajibkan setiap pendaftar mencantumkan NIM dan mengunggah Kartu Tanda Mahasiswa (KTM) sebagai upaya menjaga keamanan dan kredibilitas komunitas.'],
+                    ['status', 'Manajemen Status Lowongan', 'Memungkinkan ketua tim mengelola status rekrutmen secara fleksibel dengan pilihan Active, Closed, dan Completed sesuai perkembangan kebutuhan tim.'],
+                ] as [$pillarIcon, $term, $detail])
+                    <div class="flex items-start gap-3.5 p-5">
+                        <span class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#2160f5] ring-1 ring-slate-200">
+                            @if ($pillarIcon === 'cross')
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <circle cx="6" cy="6" r="2.5" />
+                                    <circle cx="18" cy="6" r="2.5" />
+                                    <circle cx="12" cy="18" r="2.5" />
+                                    <path stroke-linecap="round" d="M8.5 6h7M7.3 8.2l3.4 7.6M16.7 8.2l-3.4 7.6" />
+                                </svg>
+                            @elseif ($pillarIcon === 'ktm')
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                                </svg>
+                            @else
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h10M4 12h16M4 17h12" />
+                                    <circle cx="17" cy="7" r="2" fill="#38bdf8" stroke="none" />
+                                </svg>
+                            @endif
+                        </span>
+                        <div>
+                            <dt class="text-sm font-bold text-navy-900">{{ $term }}</dt>
+                            <dd class="mt-1 text-sm leading-relaxed text-slate-600">{{ $detail }}</dd>
+                        </div>
                     </div>
                 @endforeach
             </dl>

@@ -1,283 +1,125 @@
-
 @extends('layouts.app')
 
-@section('title', 'Edit Post')
-
-@push('styles')
-<style>
-    .edit-content {
-        max-width: 900px;
-        margin: 34px auto;
-        padding: 0 30px;
-    }
-
-    .post-card,
-    .status-card {
-        background: white;
-        border: 1px solid #edf1f6;
-        border-radius: 17px;
-        padding: 20px;
-        margin-bottom: 20px;
-    }
-
-    .post-info {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-    }
-
-    .post-image {
-        width: 84px;
-        height: 84px;
-        border-radius: 12px;
-        object-fit: cover;
-        background: #e5eaf1;
-        flex-shrink: 0;
-    }
-
-    .post-category {
-        color: #2563eb;
-        font-size: 13px;
-        margin-bottom: 7px;
-    }
-
-    .post-title {
-        font-size: 17px;
-        font-weight: bold;
-        margin-bottom: 7px;
-    }
-
-    .post-date {
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    .status-card h2 {
-        font-size: 15px;
-        margin: 4px 0 18px;
-    }
-
-    .status-option {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 18px;
-        border: 2px solid #e5ebf4;
-        border-radius: 13px;
-        margin-bottom: 12px;
-        cursor: pointer;
-    }
-
-    .status-option.selected {
-        border-color: #4388ff;
-        background: #eff6ff;
-    }
-
-    .status-option input {
-        width: 17px;
-        height: 17px;
-        accent-color: #1680ff;
-        flex-shrink: 0;
-    }
-
-    .status-name {
-        font-weight: bold;
-        font-size: 14px;
-        margin-bottom: 5px;
-    }
-
-    .status-description {
-        color: #8190a8;
-        font-size: 13px;
-    }
-
-    .actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-        margin-top: 22px;
-    }
-
-    .button {
-        padding: 13px 24px;
-        border-radius: 12px;
-        font-size: 14px;
-        cursor: pointer;
-        text-decoration: none;
-        border: 1px solid #e2e8f0;
-        background: white;
-        color: #64748b;
-    }
-
-    .button.primary {
-        background: #195cf5;
-        color: white;
-        border-color: #195cf5;
-        min-width: 148px;
-    }
-
-    @media (max-width: 760px) {
-        .edit-content {
-            padding: 0 16px;
-            margin-top: 22px;
-        }
-
-        .post-card,
-        .status-card {
-            padding: 16px;
-        }
-
-        .post-image {
-            width: 64px;
-            height: 64px;
-        }
-
-        .post-title {
-            font-size: 14px;
-        }
-
-        .status-option {
-            padding: 14px;
-        }
-    }
-</style>
-@endpush
+@section('title', 'Edit Post | TeamMate')
 
 @section('content')
+    @php
+        $posterUrl = $post->posterUrl();
+        $currentStatus = old('status', $post->post_status);
+    @endphp
 
-<header class="page-header">
-    <h1>Edit Post</h1>
-    <p>Update the recruitment status for your post.</p>
-</header>
+    <header class="page-header">
+        <a href="{{ route('posts.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2160f5] hover:underline">
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+            </svg>
+            <span>Back to My Posts</span>
+        </a>
+        <h1 class="mt-1.5">Edit Post</h1>
+        <p>Update the recruitment status for your post.</p>
+    </header>
 
-<section class="edit-content">
+    <section class="page-body">
+        <div class="mx-auto max-w-3xl space-y-6">
+            <x-form.alerts />
 
-    @if (session('error'))
-        <div class="alert alert-error">
-            {{ session('error') }}
-        </div>
-    @endif
+            <div class="card flex items-center gap-4 p-5">
+                @if ($posterUrl)
+                    <img
+                        class="size-20 shrink-0 rounded-xl border border-slate-200 object-cover"
+                        src="{{ $posterUrl }}"
+                        alt="Poster {{ $post->title }}"
+                    >
+                @else
+                    <div class="flex size-20 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                        <svg class="size-6 stroke-[1.6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                            <circle cx="8.5" cy="9.5" r="1.5" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
+                        </svg>
+                    </div>
+                @endif
 
-    <div class="post-card">
-        <div class="post-info">
-
-            @if (filled($post->poster) && \Illuminate\Support\Facades\Storage::disk('public')->exists($post->poster))
-                <img
-                    class="post-image"
-                    src="{{ asset('storage/' . $post->poster) }}"
-                    alt="Competition poster"
-                >
-            @else
-                <div class="post-image"></div>
-            @endif
-
-            <div>
-                <div class="post-category">
-                    {{ $post->category?->category_name ?? 'Uncategorized' }}
-                </div>
-
-                <div class="post-title">
-                    {{ $post->title }}
-                </div>
-
-                <div class="post-date">
-                    Created {{ $post->date_created }}
+                <div class="min-w-0">
+                    <span class="rounded-md bg-navy-50 px-2.5 py-0.5 text-xs font-semibold text-[#2160f5]">
+                        {{ $post->category?->category_name ?? 'Uncategorized' }}
+                    </span>
+                    <h2 class="mt-1.5 truncate text-base font-bold text-navy-900">{{ $post->title }}</h2>
+                    <p class="mt-0.5 font-mono text-xs text-slate-500 tabular-nums">
+                        Created {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
+                    </p>
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <form
-        class="status-card"
-        method="POST"
-        action="{{ route('posts.update-status', $post->post_id) }}"
-    >
-        @csrf
-        @method('PATCH')
-
-        <h2>Post Status</h2>
-
-        @php
-            $currentStatus = old('status', $post->post_status);
-        @endphp
-
-        <label class="status-option {{ $currentStatus === 'active' ? 'selected' : '' }}">
-            <input
-                type="radio"
-                name="status"
-                value="active"
-                {{ $currentStatus === 'active' ? 'checked' : '' }}
-                required
+            <form
+                class="card space-y-4 p-6"
+                method="POST"
+                action="{{ route('posts.update-status', $post->post_id) }}"
             >
-            <div>
-                <div class="status-name">Still Looking</div>
-                <div class="status-description">
-                    Your post remains visible and open for applications.
+                @csrf
+                @method('PATCH')
+
+                <h2 class="text-base font-bold text-navy-900">Post Status</h2>
+
+                @php
+                    $options = [
+                        ['value' => 'active', 'title' => 'Still Looking', 'desc' => 'Your post remains visible and open for applications.'],
+                        ['value' => 'closed', 'title' => 'Done Accepting', 'desc' => 'Stop receiving new applications while keeping the post visible.'],
+                        ['value' => 'completed', 'title' => 'Found a TeamMate', 'desc' => 'Mark your team as complete. This post will be automatically deleted after 2 days.'],
+                    ];
+                @endphp
+
+                <div class="space-y-3">
+                    @foreach ($options as $opt)
+                        @php
+                            $isSelected = $currentStatus === $opt['value'];
+                        @endphp
+                        <label
+                            data-status-option
+                            class="flex cursor-pointer items-start gap-3.5 rounded-2xl border-2 p-4 transition {{ $isSelected ? 'border-[#2160f5] bg-navy-50/70' : 'border-slate-200 bg-white hover:border-slate-300' }}"
+                        >
+                            <input
+                                type="radio"
+                                name="status"
+                                value="{{ $opt['value'] }}"
+                                @checked($isSelected)
+                                @if ($loop->first) required @endif
+                                class="mt-1 size-4 shrink-0 accent-[#2160f5]"
+                            >
+                            <div>
+                                <div class="text-sm font-bold text-navy-900">{{ $opt['title'] }}</div>
+                                <div class="mt-0.5 text-xs leading-relaxed text-slate-600">{{ $opt['desc'] }}</div>
+                            </div>
+                        </label>
+                    @endforeach
                 </div>
-            </div>
-        </label>
 
-        <label class="status-option {{ $currentStatus === 'closed' ? 'selected' : '' }}">
-            <input
-                type="radio"
-                name="status"
-                value="closed"
-                {{ $currentStatus === 'closed' ? 'checked' : '' }}
-            >
-            <div>
-                <div class="status-name">Done Accepting</div>
-                <div class="status-description">
-                    Stop receiving new applications while keeping the post visible.
+                @error('status')
+                    <p class="text-xs font-medium text-red-600">{{ $message }}</p>
+                @enderror
+
+                <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+                    <a href="{{ route('posts.index') }}" class="btn">Cancel</a>
+                    <button type="submit" class="btn-primary">Save Changes</button>
                 </div>
-            </div>
-        </label>
-
-        <label class="status-option {{ $currentStatus === 'completed' ? 'selected' : '' }}">
-            <input
-                type="radio"
-                name="status"
-                value="completed"
-                {{ $currentStatus === 'completed' ? 'checked' : '' }}
-            >
-            <div>
-                <div class="status-name">Found a TeamMate</div>
-                <div class="status-description">
-                    Mark your team as complete. This post will be automatically deleted after 2 days.
-                </div>
-            </div>
-        </label>
-
-        @error('status')
-            <p style="color: #dc2626; font-size: 13px;">
-                {{ $message }}
-            </p>
-        @enderror
-
-        <div class="actions">
-            <a href="{{ route('posts.index') }}" class="button">
-                Cancel
-            </a>
-
-            <button type="submit" class="button primary">
-                Save Changes
-            </button>
+            </form>
         </div>
-    </form>
-
-</section>
-
+    </section>
 @endsection
 
 @push('scripts')
-<script>
-    const statusOptions = document.querySelectorAll('.status-option');
+    <script>
+        const statusOptions = document.querySelectorAll('[data-status-option]');
 
-    statusOptions.forEach(option => {
-        option.querySelector('input').addEventListener('change', () => {
-            statusOptions.forEach(item => item.classList.remove('selected'));
-            option.classList.add('selected');
+        statusOptions.forEach((option) => {
+            option.querySelector('input')?.addEventListener('change', () => {
+                statusOptions.forEach((item) => {
+                    item.classList.remove('border-[#2160f5]', 'bg-navy-50/70');
+                    item.classList.add('border-slate-200', 'bg-white');
+                });
+                option.classList.remove('border-slate-200', 'bg-white');
+                option.classList.add('border-[#2160f5]', 'bg-navy-50/70');
+            });
         });
-    });
-</script>
+    </script>
 @endpush

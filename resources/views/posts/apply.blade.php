@@ -9,10 +9,13 @@
     @endphp
 
     <header class="page-header">
-        <a href="{{ route('posts.show', $post->post_id) }}" class="text-xs font-semibold text-[#2160f5] hover:underline">
-            &larr; Back to Post Details
+        <a href="{{ route('posts.show', $post->post_id) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2160f5] hover:underline">
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+            </svg>
+            <span>Back to Post Details</span>
         </a>
-        <h1 class="mt-1">Join Request Form</h1>
+        <h1 class="mt-1.5">Join Request Form</h1>
         <p>Submit your application and requirement document (CV / portfolio) to join this team.</p>
     </header>
 
@@ -68,7 +71,12 @@
                     </label>
 
                     <label class="upload-box" for="requirement_file">
-                        <span class="upload-icon">&#128196;</span>
+                        <span class="upload-icon">
+                            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 0 0 2-2V9.414a1 1 0 0 0-.293-.707l-5.414-5.414A1 1 0 0 0 12.586 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v6m-3-3 3-3 3 3" />
+                            </svg>
+                        </span>
                         <span class="upload-main" id="requirement-upload-label">Click to upload requirement file</span>
                         <span class="upload-help">PDF, DOC, DOCX, JPG, or PNG &mdash; maximum 5 MB</span>
                         <input
@@ -89,7 +97,12 @@
 
             <div class="form-actions">
                 <a href="{{ route('home') }}" class="btn">Cancel</a>
-                <button type="submit" class="btn btn-primary">Submit</button>
+                <button type="submit" class="btn-primary">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                    </svg>
+                    <span>Submit</span>
+                </button>
             </div>
         </form>
     </div>
