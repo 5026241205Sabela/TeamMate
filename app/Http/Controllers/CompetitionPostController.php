@@ -227,7 +227,7 @@ class CompetitionPostController extends Controller
         }
 
         return redirect()
-            ->route('posts.show', $post->post_id)
+            ->route('home')
             ->with('success', 'Competition post berhasil dipublikasikan!');
     }
 }
