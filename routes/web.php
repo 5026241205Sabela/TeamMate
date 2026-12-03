@@ -9,6 +9,7 @@ use App\Http\Controllers\CompetitionPostController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -142,6 +143,20 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
 
-    Route::view('/profile', 'profile.show')
+    Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
+
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+        ->name('profile.photo.update');
+
+    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])
+        ->name('profile.photo.destroy');
+
+    Route::get('/profiles/{account}', [ProfileController::class, 'showMember'])
+        ->whereNumber('account')
+        ->name('profiles.show');
+
+    Route::get('/profiles/{account}/photo', [ProfileController::class, 'photo'])
+        ->whereNumber('account')
+        ->name('profiles.photo');
 });

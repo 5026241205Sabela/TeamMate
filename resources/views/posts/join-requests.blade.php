@@ -231,7 +231,13 @@
 
         @if (isset($filteredPost) && $filteredPost)
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-5 py-3 text-sm text-navy-900">
-                <span>Menampilkan pelamar untuk postingan: <strong>{{ $filteredPost->title }}</strong></span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span>Menampilkan pelamar untuk postingan: <strong>{{ $filteredPost->title }}</strong></span>
+                    <span class="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-sky-700 ring-1 ring-sky-200 tabular-nums">
+                        {{ $filteredPost->acceptedMembersCount() }} / {{ $filteredPost->neededMembers() }} slot terisi
+                        (sisa {{ $filteredPost->remainingSlots() }})
+                    </span>
+                </div>
                 <a href="{{ route('join-requests.index') }}" class="text-xs font-semibold text-[#2160f5] hover:underline">
                     Show all posts
                 </a>
@@ -246,20 +252,26 @@
         @forelse ($pendingRequests as $joinRequest)
             @php
                 $name = $joinRequest->account->full_name ?? 'Unknown';
-                $initials = collect(explode(' ', trim($name)))
-                    ->filter()
-                    ->take(2)
-                    ->map(fn (string $word) => mb_strtoupper(mb_substr($word, 0, 1)))
-                    ->implode('');
+                $applicantProfileUrl = $joinRequest->account ? route('profiles.show', $joinRequest->account->account_id) : null;
             @endphp
 
             <div class="request-card">
-                <div class="request-avatar">
-                    {{ $initials }}
-                </div>
+                @if ($applicantProfileUrl)
+                    <a href="{{ $applicantProfileUrl }}">
+                        <x-avatar :account="$joinRequest->account" size="md" tone="blue" />
+                    </a>
+                @else
+                    <x-avatar :account="$joinRequest->account" size="md" tone="blue" />
+                @endif
 
                 <div class="request-info">
-                    <strong>{{ $name }}</strong>
+                    <strong>
+                        @if ($applicantProfileUrl)
+                            <a href="{{ $applicantProfileUrl }}" class="hover:text-[#2160f5] hover:underline">{{ $name }}</a>
+                        @else
+                            {{ $name }}
+                        @endif
+                    </strong>
 
                     <div class="request-details">
                         {{ $joinRequest->account->email ?? '-' }}
@@ -268,8 +280,16 @@
                         @endif
                     </div>
 
+                    @php
+                        $postRemaining = $joinRequest->post?->remainingSlots() ?? 1;
+                        $postAccepted = $joinRequest->post?->acceptedMembersCount() ?? 0;
+                        $postNeeded = $joinRequest->post?->neededMembers() ?? 1;
+                    @endphp
                     <div class="post-reference">
                         Post: {{ $joinRequest->post->title ?? '-' }}
+                        <span class="ml-1.5 font-mono text-[11px] font-semibold tabular-nums {{ $postRemaining === 0 ? 'text-emerald-700' : 'text-sky-700' }}">
+                            ({{ $postAccepted }}/{{ $postNeeded }} terisi &middot; sisa {{ $postRemaining }})
+                        </span>
                     </div>
 
                     <div class="request-meta">
@@ -306,15 +326,21 @@
                             <button type="submit" class="btn-action btn-decline">Decline</button>
                         </form>
 
-                        <form method="POST" action="{{ route('join-requests.update-status', $joinRequest->request_id) }}">
-                            @csrf
-                            @method('PATCH')
-                            @if (isset($filteredPost) && $filteredPost)
-                                <input type="hidden" name="post_id" value="{{ $filteredPost->post_id }}">
-                            @endif
-                            <input type="hidden" name="request_status" value="accepted">
-                            <button type="submit" class="btn-action btn-accept">Accept</button>
-                        </form>
+                        @if ($postRemaining > 0)
+                            <form method="POST" action="{{ route('join-requests.update-status', $joinRequest->request_id) }}">
+                                @csrf
+                                @method('PATCH')
+                                @if (isset($filteredPost) && $filteredPost)
+                                    <input type="hidden" name="post_id" value="{{ $filteredPost->post_id }}">
+                                @endif
+                                <input type="hidden" name="request_status" value="accepted">
+                                <button type="submit" class="btn-action btn-accept">Accept</button>
+                            </form>
+                        @else
+                            <span class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">
+                                Kuota Penuh
+                            </span>
+                        @endif
                     </div>
                 </div>
 
@@ -333,21 +359,27 @@
         @forelse ($reviewedRequests as $joinRequest)
             @php
                 $name = $joinRequest->account->full_name ?? 'Unknown';
-                $initials = collect(explode(' ', trim($name)))
-                    ->filter()
-                    ->take(2)
-                    ->map(fn (string $word) => mb_strtoupper(mb_substr($word, 0, 1)))
-                    ->implode('');
+                $applicantProfileUrl = $joinRequest->account ? route('profiles.show', $joinRequest->account->account_id) : null;
                 $status = $joinRequest->request_status;
             @endphp
 
             <div class="request-card">
-                <div class="request-avatar reviewed">
-                    {{ $initials }}
-                </div>
+                @if ($applicantProfileUrl)
+                    <a href="{{ $applicantProfileUrl }}">
+                        <x-avatar :account="$joinRequest->account" size="md" tone="slate" />
+                    </a>
+                @else
+                    <x-avatar :account="$joinRequest->account" size="md" tone="slate" />
+                @endif
 
                 <div class="request-info">
-                    <strong>{{ $name }}</strong>
+                    <strong>
+                        @if ($applicantProfileUrl)
+                            <a href="{{ $applicantProfileUrl }}" class="hover:text-[#2160f5] hover:underline">{{ $name }}</a>
+                        @else
+                            {{ $name }}
+                        @endif
+                    </strong>
 
                     <div class="request-details">
                         {{ $joinRequest->account->email ?? '-' }}
@@ -356,8 +388,16 @@
                         @endif
                     </div>
 
+                    @php
+                        $postRemaining = $joinRequest->post?->remainingSlots() ?? 1;
+                        $postAccepted = $joinRequest->post?->acceptedMembersCount() ?? 0;
+                        $postNeeded = $joinRequest->post?->neededMembers() ?? 1;
+                    @endphp
                     <div class="post-reference">
                         Post: {{ $joinRequest->post->title ?? '-' }}
+                        <span class="ml-1.5 font-mono text-[11px] font-semibold tabular-nums {{ $postRemaining === 0 ? 'text-emerald-700' : 'text-sky-700' }}">
+                            ({{ $postAccepted }}/{{ $postNeeded }} terisi &middot; sisa {{ $postRemaining }})
+                        </span>
                     </div>
 
                     <div class="request-meta">

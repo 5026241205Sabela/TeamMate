@@ -108,14 +108,48 @@
                 </div>
             </section>
 
-            <section class="form-card">
-                <div class="field-group">
+            <section class="form-card space-y-6">
+                <div class="field-group mb-0">
+                    <label class="field-label" for="needed_members">
+                        Jumlah Anggota yang Dibutuhkan <span class="required">*</span>
+                    </label>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Pilih cepat jumlah anggota">
+                            @foreach ([1, 2, 3, 4, 5] as $preset)
+                                <button
+                                    type="button"
+                                    data-member-preset="{{ $preset }}"
+                                    class="cursor-pointer rounded-xl border px-3.5 py-2 font-mono text-xs font-bold tabular-nums transition {{ (int) old('needed_members', 3) === $preset ? 'border-[#2160f5] bg-[#2160f5] text-white' : 'border-slate-200 bg-slate-50 text-navy-900 hover:border-sky-300 hover:bg-navy-50' }}"
+                                >
+                                    {{ $preset }} Orang
+                                </button>
+                            @endforeach
+                        </div>
+
+                        <input
+                            class="form-control shrink-0 text-center font-mono font-bold tabular-nums"
+                            style="width: 5.5rem; padding-top: 8px; padding-bottom: 8px;"
+                            type="number"
+                            id="needed_members"
+                            name="needed_members"
+                            min="1"
+                            max="10"
+                            value="{{ old('needed_members', 3) }}"
+                            required
+                        >
+                    </div>
+
+                    @error('needed_members') <div class="error-text">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="field-group mb-0 border-t border-slate-100 pt-5">
                     <label class="field-label" for="member_criteria">Team Member Criteria</label>
                     <textarea
                         class="form-control"
                         id="member_criteria"
                         name="member_criteria"
-                        placeholder="Describe the skills, qualifications, and commitments you expect from teammates..."
+                        placeholder="Pisahkan keahlian dengan koma agar tampil rapi sebagai tag (mis. UI/UX Designer, Laravel, Pitching) atau tulis kriteria lengkap..."
                     >{{ old('member_criteria') }}</textarea>
                     @error('member_criteria') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
@@ -188,6 +222,44 @@
             posterInput.value = '';
         }
         resetPosterPreview();
+    });
+
+    const membersInput = document.getElementById('needed_members');
+    const memberPresets = document.querySelectorAll('[data-member-preset]');
+    const syncMemberPresets = () => {
+        const current = Number(membersInput?.value || 0);
+        memberPresets.forEach((btn) => {
+            const active = Number(btn.dataset.memberPreset) === current;
+            btn.classList.toggle('border-[#2160f5]', active);
+            btn.classList.toggle('bg-[#2160f5]', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('border-slate-200', !active);
+            btn.classList.toggle('bg-slate-50', !active);
+            btn.classList.toggle('text-navy-900', !active);
+        });
+    };
+
+    memberPresets.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (membersInput) {
+                membersInput.value = btn.dataset.memberPreset;
+                syncMemberPresets();
+            }
+        });
+    });
+
+    membersInput?.addEventListener('input', () => {
+        if (membersInput.value !== '') {
+            const parsed = parseInt(membersInput.value, 10);
+            if (!Number.isNaN(parsed)) {
+                if (parsed > 10) {
+                    membersInput.value = '10';
+                } else if (parsed < 1) {
+                    membersInput.value = '1';
+                }
+            }
+        }
+        syncMemberPresets();
     });
 </script>
 @endpush

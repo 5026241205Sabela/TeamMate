@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Models\StoredFile;
 use App\Notifications\AccountRejectedNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
@@ -149,10 +149,9 @@ class AccountVerificationController extends Controller
         $ktmPath = (string) $account->ktm;
 
         if ($ktmPath !== '') {
-            foreach (['local', 'public'] as $disk) {
-                if (Storage::disk($disk)->exists($ktmPath)) {
-                    return response()->file(Storage::disk($disk)->path($ktmPath));
-                }
+            $response = StoredFile::toResponse($ktmPath, ['local', 'public']);
+            if ($response !== null) {
+                return $response;
             }
         }
 

@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Account;
+use App\Models\Post;
+use App\Models\StoredFile;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
+
+class ProfileController extends Controller
+{
+    /**
+     * Display the authenticated user's own profile page.
+     */
+    public function show(Request $request): View
+    {
+        /** @var Account $account */
+        $account = $request->user();
+
+        return $this->renderProfile($account, isOwnProfile: true);
+    }
+
+    /**
+     * Display another verified member's profile page.
+     */
+    public function showMember(Request $request, Account $account): View
+    {
+        /** @var Account $viewer */
+        $viewer = $request->user();
+        $isOwnProfile = (int) $viewer->account_id === (int) $account->account_id;
+
+        abort_unless(
+            $isOwnProfile || $viewer->isAdmin() || ($account->isApprovedByAdmin() && ! $account->isAdmin()),
+            404
+        );
+
+        return $this->renderProfile($account, isOwnProfile: $isOwnProfile);
+    }
+
+    /**
+     * Upload or replace the authenticated user's profile photo.
+     */
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $request->validate(
+            [
+                'profile_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            ],
+            [
+                'profile_photo.required' => 'Pilih foto profil terlebih dahulu.',
+                'profile_photo.image' => 'File yang diunggah harus berupa gambar.',
+                'profile_photo.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+                'profile_photo.max' => 'Ukuran foto profil maksimal 2 MB.',
+            ]
+        );
+
+        /** @var Account $account */
+        $account = $request->user();
+        $oldPath = $account->profile_photo;
+        $newPath = StoredFile::storeUploaded($request->file('profile_photo'), 'avatars', 'public');
+
+        if (! $newPath) {
+            return back()->with('error', 'Foto profil gagal diunggah. Silakan coba lagi.');
+        }
+
+        try {
+            $account->profile_photo = $newPath;
+            $account->save();
+        } catch (Throwable $exception) {
+            StoredFile::deletePath($newPath, ['public']);
+            report($exception);
+
+            return back()->with('error', 'Foto profil gagal disimpan. Silakan coba lagi.');
+        }
+
+        if (filled($oldPath) && $oldPath !== $newPath) {
+            StoredFile::deletePath($oldPath, ['public', 'local']);
+        }
+
+        return to_route('profile.show')->with('success', 'Foto profil berhasil diperbarui!');
+    }
+
+    /**
+     * Remove the authenticated user's profile photo and revert to initials.
+     */
+    public function destroyPhoto(Request $request): RedirectResponse
+    {
+        /** @var Account $account */
+        $account = $request->user();
+        $oldPath = $account->profile_photo;
+
+        if (! filled($oldPath)) {
+            return to_route('profile.show');
+        }
+
+        $account->profile_photo = null;
+        $account->save();
+
+        StoredFile::deletePath($oldPath, ['public', 'local']);
+
+        return to_route('profile.show')->with('success', 'Foto profil berhasil dihapus.');
+    }
+
+    /**
+     * Stream an account's profile photo from local or shared database storage.
+     */
+    public function photo(Account $account): BinaryFileResponse|Response
+    {
+        $response = StoredFile::toResponse($account->profile_photo, ['public', 'local'], [
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+
+        abort_unless($response !== null, 404);
+
+        return $response;
+    }
+
+    /**
+     * Load profile statistics and posts, then render the shared profile view.
+     */
+    private function renderProfile(Account $account, bool $isOwnProfile): View
+    {
+        $postsQuery = $account->posts()
+            ->with([
+                'category:category_id,category_name',
+                'acceptedJoinRequests.account:account_id,full_name,profile_photo',
+            ])
+            ->orderByDesc('date_created')
+            ->orderByDesc('post_id');
+
+        if (! $isOwnProfile) {
+            $postsQuery->where('post_status', 'active');
+        }
+
+        $posts = $postsQuery->get();
+        $totalPostsCount = $account->posts()->count();
+        $activePostsCount = $isOwnProfile
+            ? $posts->where('post_status', 'active')->count()
+            : $posts->count();
+
+        StoredFile::preloadPaths([
+            auth()->user()?->profile_photo,
+            $account->profile_photo,
+            ...$posts->pluck('poster')->all(),
+            ...$posts->flatMap(fn (Post $post) => $post->acceptedJoinRequests->pluck('account.profile_photo'))->all(),
+        ]);
+
+        return view('profile.show', [
+            'account' => $account,
+            'isOwnProfile' => $isOwnProfile,
+            'posts' => $posts,
+            'totalPostsCount' => $totalPostsCount,
+            'activePostsCount' => $activePostsCount,
+        ]);
+    }
+}

@@ -57,14 +57,14 @@
             text-decoration: none;
         }
 
-        .sidebar-nav { padding: 18px 12px; }
+        .sidebar-nav { padding: 18px 16px; }
 
         .create-link {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 9px;
-            margin: 0 4px 16px;
+            margin: 0 0 16px;
             padding: 12px;
             border-radius: 12px;
             color: white;
@@ -137,15 +137,29 @@
         .nav-spacer { flex: 1; }
 
         .profile-block {
-            padding: 20px 16px 24px;
+            padding: 16px 16px 20px;
             border-top: 1px solid var(--navy-border);
+        }
+
+        .profile-block form {
+            margin: 0;
+            width: 100%;
         }
 
         .profile {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 16px;
+            padding: 10px 12px;
+            margin: 0 0 12px;
+            border-radius: 12px;
+            transition: background-color 150ms;
+        }
+
+        .profile:hover { background: rgba(255, 255, 255, 0.08); }
+        .profile.active {
+            background: rgba(33, 96, 245, 0.26);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
         }
 
         .avatar {
@@ -165,22 +179,35 @@
         .profile-meta { color: #91a0b5; font-size: 12px; margin-top: 2px; }
 
         .logout-link {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 0;
-            border: 0;
-            background: transparent;
-            color: #9aa8bd;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
             text-decoration: none;
             font: inherit;
-            font-size: 13px;
-            font-weight: 500;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
-            transition: color 150ms;
+            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms, border-color 180ms, color 180ms, box-shadow 180ms;
         }
 
-        .logout-link:hover { color: #fff; }
+        .logout-link:hover {
+            color: #fff;
+            background: #dc2626;
+            border-color: #ef4444;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -8px rgba(220, 38, 38, 0.55);
+        }
+
+        .logout-link:active {
+            transform: scale(0.97);
+        }
 
         .main-content {
             min-height: 100vh;
@@ -323,16 +350,59 @@
             padding-bottom: 20px;
         }
 
-        .mobile-logout { display: none; }
+        .mobile-actions { display: none; align-items: center; gap: 10px; }
+        .mobile-menu-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 1px solid var(--navy-border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: background-color 150ms, border-color 150ms, color 150ms;
+        }
+        .mobile-menu-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+        .mobile-menu-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #38bdf8;
+            box-shadow: 0 0 0 2px var(--navy);
+        }
+        .sidebar-drawer, .sidebar-drawer-panel { display: contents; }
 
         @media (max-width: 760px) {
-            .sidebar { position: static; width: 100%; min-height: auto; }
-            .brand { min-height: 62px; justify-content: space-between; padding: 0 16px; }
-            .mobile-logout { display: inline-flex; }
-            .sidebar-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; padding: 10px 12px; }
-            .sidebar-nav .nav-link { display: inline-flex; flex-shrink: 0; margin: 0; padding: 8px 12px; white-space: nowrap; }
-            .sidebar-nav .create-link { flex-shrink: 0; margin: 0; padding: 8px 14px; white-space: nowrap; }
-            .nav-spacer, .profile-block { display: none; }
+            .sidebar { position: sticky; top: 0; z-index: 40; width: 100%; min-height: auto; border-right: 0; }
+            .brand { min-height: 60px; justify-content: space-between; padding: 0 16px; }
+            .mobile-actions { display: inline-flex; }
+            .sidebar-drawer {
+                display: none;
+                position: fixed;
+                inset: 60px 0 0 0;
+                z-index: 39;
+                background: rgba(11, 21, 40, 0.55);
+                backdrop-filter: blur(2px);
+            }
+            .sidebar.is-open .sidebar-drawer { display: block; }
+            .sidebar-drawer-panel {
+                display: block;
+                max-height: calc(100dvh - 60px);
+                overflow-y: auto;
+                background: var(--navy);
+                border-bottom: 1px solid var(--navy-border);
+                box-shadow: 0 20px 40px -12px rgba(11, 21, 40, 0.5);
+            }
+            .sidebar-nav { padding: 14px 16px 12px; }
+            .nav-spacer { display: none; }
+            .profile-block { display: block; padding: 14px 16px 18px; }
             .main-content { margin-left: 0; }
             .page-header { padding: 20px 16px; }
             .page-header h1 { font-size: 21px; }
@@ -364,26 +434,54 @@
 @endphp
 
 <div class="app-shell">
-    <aside class="sidebar">
+    <aside id="app-sidebar" class="sidebar">
         <div class="brand">
             <a href="{{ $currentAccount?->isAdmin() ? route('admin.verifications.index') : route('home') }}" aria-label="TeamMate Home" class="text-white no-underline">
                 <x-logo theme="dark" />
             </a>
 
             @auth
-                <form method="POST" action="{{ route('logout') }}" class="mobile-logout">
-                    @csrf
-                    <button type="submit" class="logout-link">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+                <div class="mobile-actions">
+                    @unless ($currentAccount?->isAdmin())
+                        <a href="{{ route('profile.show') }}" aria-label="Buka profil" style="text-decoration: none;">
+                            @if ($currentAccount?->profilePhotoUrl())
+                                <img
+                                    src="{{ $currentAccount->profilePhotoUrl() }}"
+                                    alt="Foto profil {{ $accountName }}"
+                                    class="avatar"
+                                    style="width: 32px; height: 32px; flex-basis: 32px; object-fit: cover; padding: 0;"
+                                >
+                            @else
+                                <span class="avatar" style="width: 32px; height: 32px; flex-basis: 32px; font-size: 11px;">{{ $initials }}</span>
+                            @endif
+                        </a>
+                    @endunless
+
+                    <button
+                        id="mobile-menu-toggle"
+                        type="button"
+                        class="mobile-menu-btn"
+                        aria-expanded="false"
+                        aria-controls="sidebar-drawer"
+                        aria-label="Buka menu navigasi"
+                    >
+                        <svg id="mobile-menu-icon-open" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
-                        <span>Logout</span>
+                        <svg id="mobile-menu-icon-close" class="nav-icon" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                        @if ($notificationCount > 0)
+                            <span class="mobile-menu-dot" aria-hidden="true"></span>
+                        @endif
                     </button>
-                </form>
+                </div>
             @endauth
         </div>
 
-        <nav class="sidebar-nav" aria-label="Sidebar Navigation">
+        <div id="sidebar-drawer" class="sidebar-drawer">
+            <div class="sidebar-drawer-panel">
+                <nav class="sidebar-nav" aria-label="Sidebar Navigation">
             @if ($currentAccount?->isAdmin())
                 @php
                     $activeStatus = request()->query('status', 'all');
@@ -492,27 +590,33 @@
                         <span class="notification-badge">{{ $notificationCount }}</span>
                     @endif
                 </a>
-
-                <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}" title="Profile">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <circle cx="12" cy="8" r="4" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 1 0-16 0" />
-                    </svg>
-                    <span>Profile</span>
-                </a>
             @endif
         </nav>
 
         <div class="nav-spacer"></div>
 
         <div class="profile-block">
-            <div class="profile">
-                <div class="avatar">{{ $initials }}</div>
+            <a
+                href="{{ $currentAccount?->isAdmin() ? route('admin.verifications.index') : route('profile.show') }}"
+                class="profile {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+                style="text-decoration: none;"
+                title="Buka detail & pengaturan profil"
+            >
+                @if ($currentAccount?->profilePhotoUrl())
+                    <img
+                        src="{{ $currentAccount->profilePhotoUrl() }}"
+                        alt="Foto profil {{ $accountName }}"
+                        class="avatar"
+                        style="object-fit: cover; padding: 0;"
+                    >
+                @else
+                    <div class="avatar">{{ $initials }}</div>
+                @endif
                 <div>
                     <div class="profile-name">{{ $accountName }}</div>
                     <div class="profile-meta">{{ $currentAccount?->nim ?? $currentAccount?->email ?? 'Active Member' }}</div>
                 </div>
-            </div>
+            </a>
             @auth
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -529,12 +633,55 @@
                 </a>
             @endauth
         </div>
+            </div>
+        </div>
     </aside>
 
     <main class="main-content">
         @yield('content')
     </main>
 </div>
+
+<script>
+    (() => {
+        const sidebar = document.getElementById('app-sidebar');
+        const toggleBtn = document.getElementById('mobile-menu-toggle');
+        const drawer = document.getElementById('sidebar-drawer');
+        const openIcon = document.getElementById('mobile-menu-icon-open');
+        const closeIcon = document.getElementById('mobile-menu-icon-close');
+
+        if (!sidebar || !toggleBtn || !drawer) {
+            return;
+        }
+
+        const setOpen = (isOpen) => {
+            sidebar.classList.toggle('is-open', isOpen);
+            toggleBtn.setAttribute('aria-expanded', String(isOpen));
+            toggleBtn.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+
+            if (openIcon && closeIcon) {
+                openIcon.style.display = isOpen ? 'none' : 'block';
+                closeIcon.style.display = isOpen ? 'block' : 'none';
+            }
+        };
+
+        toggleBtn.addEventListener('click', () => {
+            setOpen(!sidebar.classList.contains('is-open'));
+        });
+
+        drawer.addEventListener('click', (event) => {
+            if (event.target === drawer) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                setOpen(false);
+            }
+        });
+    })();
+</script>
 
 @stack('scripts')
 </body>

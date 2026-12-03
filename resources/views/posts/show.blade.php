@@ -8,11 +8,7 @@
         $authorName = $post->account?->full_name ?? 'TeamMate Student';
         $universityName = $post->account?->university ?? 'University';
         $posterUrl = $post->posterUrl();
-        $authorInitials = collect(explode(' ', trim($authorName)))
-            ->filter()
-            ->take(2)
-            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
-            ->implode('') ?: 'TM';
+        $authorProfileUrl = $post->account ? route('profiles.show', $post->account->account_id) : null;
         $statusMeta = match ($post->post_status) {
             'active' => ['label' => 'Still Looking', 'bg' => 'bg-[#e6f9ec] text-[#139447]', 'dot' => 'bg-[#139447]'],
             'closed' => ['label' => 'Done Accepting', 'bg' => 'bg-amber-50 text-amber-800', 'dot' => 'bg-amber-600'],
@@ -32,7 +28,15 @@
             <h1 class="mt-1.5">{{ $post->title }}</h1>
             <p class="mt-0.5 flex flex-wrap items-center gap-2">
                 <span class="rounded-md bg-navy-50 px-2 py-0.5 text-xs font-semibold text-navy-900">{{ $categoryName }}</span>
-                <span>Diposting oleh <strong class="font-semibold text-navy-900">{{ $authorName }}</strong> ({{ $universityName }})</span>
+                <span>
+                    Diposting oleh
+                    @if ($authorProfileUrl)
+                        <a href="{{ $authorProfileUrl }}" class="font-semibold text-navy-900 hover:text-[#2160f5] hover:underline">{{ $authorName }}</a>
+                    @else
+                        <strong class="font-semibold text-navy-900">{{ $authorName }}</strong>
+                    @endif
+                    ({{ $universityName }})
+                </span>
             </p>
         </div>
 
@@ -58,17 +62,30 @@
             </div>
         @endif
 
-        <article class="card overflow-hidden p-0">
+        <article class="card overflow-hidden p-0 lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-stretch">
+            {{-- Left: IG-style Poster Stage --}}
             @if ($posterUrl)
-                <div class="relative flex items-center justify-center border-b border-slate-200 bg-slate-100/80 p-4 sm:p-6">
+                <div class="group relative flex items-center justify-center bg-[#0b1528] lg:min-h-[36rem] lg:border-r lg:border-slate-200">
                     <img
                         src="{{ $posterUrl }}"
                         alt="Poster {{ $post->title }}"
-                        class="max-h-[28rem] w-auto max-w-full rounded-xl border border-slate-200/80 bg-white object-contain shadow-xs"
+                        class="max-h-[32rem] w-full object-contain lg:h-full lg:max-h-[42rem]"
                     >
+                    <a
+                        href="{{ $posterUrl }}"
+                        target="_blank"
+                        rel="noopener"
+                        aria-label="Lihat poster ukuran penuh"
+                        class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-[#0b1528]/80 px-2.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur-xs transition hover:bg-[#0b1528]"
+                    >
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        <span>Full Poster</span>
+                    </a>
                 </div>
             @else
-                <div class="flex h-44 flex-col items-center justify-center gap-2 border-b border-slate-200 bg-slate-100/70 text-slate-400">
+                <div class="flex min-h-[18rem] flex-col items-center justify-center gap-3 border-b border-slate-200 bg-slate-100/80 p-8 text-center text-slate-400 lg:min-h-[36rem] lg:border-r lg:border-b-0">
                     <svg class="size-10 stroke-[1.6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="16" rx="2.5" />
                         <circle cx="8.5" cy="9.5" r="1.5" />
@@ -78,46 +95,87 @@
                 </div>
             @endif
 
-            <div class="space-y-6 p-6 sm:p-8">
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                    <div class="flex items-center gap-3.5">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#079b72] text-xs font-bold text-white">
-                            {{ $authorInitials }}
-                        </span>
-                        <div>
-                            <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Pembuat Postingan</p>
-                            <p class="text-sm font-bold text-navy-900">{{ $authorName }}</p>
-                            <p class="text-xs text-slate-600">{{ $universityName }}</p>
+            {{-- Right: Structured Details Panel (Header + Scrollable Caption + Pinned Actions) --}}
+            <div class="flex min-w-0 flex-col bg-white lg:max-h-[42rem]">
+                {{-- Top Author Header Bar --}}
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+                    @if ($authorProfileUrl)
+                        <a
+                            href="{{ $authorProfileUrl }}"
+                            class="group flex min-w-0 items-center gap-3 rounded-xl transition focus-visible:outline-2 focus-visible:outline-[#2160f5]"
+                        >
+                            <x-avatar :account="$post->account" size="md" class="transition group-hover:ring-2 group-hover:ring-[#2160f5]" />
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-bold text-navy-900 transition group-hover:text-[#2160f5]">{{ $authorName }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ $universityName }}</p>
+                            </div>
+                        </a>
+                    @else
+                        <div class="flex min-w-0 items-center gap-3">
+                            <x-avatar :account="$post->account" size="md" />
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-bold text-navy-900">{{ $authorName }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ $universityName }}</p>
+                            </div>
                         </div>
+                    @endif
+
+                    <span class="shrink-0 rounded-md bg-navy-50 px-2.5 py-1 text-xs font-semibold text-[#2160f5]">
+                        {{ $categoryName }}
+                    </span>
+                </div>
+
+                {{-- Middle Scrollable Post Body --}}
+                <div class="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+                    <div>
+                        <h2 class="text-base font-bold text-navy-900">{{ $post->title }}</h2>
+                        <p class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ trim($post->description ?: 'Tidak ada deskripsi tambahan.') }}</p>
                     </div>
 
-                    <div class="text-left sm:text-right">
-                        <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Tanggal Dibuat</p>
-                        <p class="mt-0.5 font-mono text-sm font-semibold text-navy-900 tabular-nums">
+                    {{-- Live Team Quota & Slot Progress (Matches Reference Blueprint) --}}
+                    <div class="rounded-xl border border-slate-200/90 bg-[#f6f8fc] p-4">
+                        <x-post-slots :post="$post" show-header />
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200/90 bg-navy-50/50 p-4">
+                        <div class="flex items-center gap-2 text-navy-900">
+                            <svg class="size-4 shrink-0 text-[#2160f5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                            </svg>
+                            <h3 class="text-xs font-bold tracking-wider uppercase">Kriteria Calon Anggota Tim</h3>
+                        </div>
+
+                        @php($criteriaTags = $post->criteriaTags())
+                        @if ($criteriaTags !== [])
+                            <div class="mt-2.5 flex flex-wrap gap-1.5">
+                                @foreach ($criteriaTags as $tag)
+                                    <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-navy-800">{{ $tag }}</span>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ trim($post->member_criteria ?: 'Terbuka untuk mahasiswa berkomitmen dari berbagai jurusan.') }}</p>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                        <span class="inline-flex items-center gap-1.5 font-medium">
+                            <svg class="size-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
+                            <span>Tanggal Dibuat</span>
+                        </span>
+                        <time class="font-mono font-semibold text-navy-900 tabular-nums">
                             {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
-                        </p>
+                        </time>
                     </div>
                 </div>
 
-                <div>
-                    <h2 class="text-xs font-bold tracking-wider text-slate-500 uppercase">Deskripsi Kompetisi</h2>
-                    <p class="mt-2 max-w-[70ch] whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ trim($post->description ?: 'Tidak ada deskripsi tambahan.') }}</p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200/90 bg-navy-50/50 p-5">
-                    <div class="flex items-center gap-2 text-navy-900">
-                        <svg class="size-4 text-[#2160f5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
-                        </svg>
-                        <h2 class="text-sm font-bold">Kriteria Calon Anggota Tim</h2>
-                    </div>
-                    <p class="mt-2 max-w-[70ch] whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ trim($post->member_criteria ?: 'Terbuka untuk mahasiswa berkomitmen dari berbagai jurusan.') }}</p>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+                {{-- Bottom Pinned Action Bar --}}
+                <div class="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/80 bg-slate-50/70 px-5 py-4 sm:px-6">
                     @if ($isOwner)
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <a href="{{ route('join-requests.index', ['post_id' => $post->post_id]) }}" class="btn-secondary">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="{{ route('join-requests.index', ['post_id' => $post->post_id]) }}" class="btn-secondary text-xs">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                                     <circle cx="9" cy="7" r="4" />
@@ -125,7 +183,7 @@
                                 </svg>
                                 <span>Requests ({{ $post->join_requests_count }})</span>
                             </a>
-                            <a href="{{ route('posts.edit', $post->post_id) }}" class="btn-primary">
+                            <a href="{{ route('posts.edit', $post->post_id) }}" class="btn-primary text-xs">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                                 </svg>
@@ -133,36 +191,36 @@
                             </a>
                         </div>
 
-                        <button type="button" data-open-delete-dialog class="btn-danger">
+                        <button type="button" data-open-delete-dialog class="btn-danger text-xs">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14" />
                             </svg>
                             <span>Delete</span>
                         </button>
                     @else
-                        <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
                             @if ($existingRequest)
-                                <span class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700">
+                                <span class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700">
                                     <svg class="size-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5" />
                                     </svg>
                                     <span>Application Submitted ({{ ucfirst($existingRequest->request_status) }})</span>
                                 </span>
-                            @elseif ($post->post_status === 'active')
-                                <a href="{{ route('join-requests.create', $post->post_id) }}" class="btn-primary border-emerald-600 bg-emerald-600 hover:border-emerald-700 hover:bg-emerald-700">
+                            @elseif ($post->post_status === 'active' && $post->remainingSlots() > 0)
+                                <a href="{{ route('join-requests.create', $post->post_id) }}" class="btn-primary border-emerald-600 bg-emerald-600 text-xs hover:border-emerald-700 hover:bg-emerald-700">
                                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                                     </svg>
                                     <span>Apply</span>
                                 </a>
                             @else
-                                <span class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-500">
-                                    Pendaftaran Ditutup
+                                <span class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-500">
+                                    {{ $post->remainingSlots() <= 0 ? 'Kuota Penuh' : 'Pendaftaran Ditutup' }}
                                 </span>
                             @endif
                         </div>
 
-                        <a href="{{ route('reports.create', $post->post_id) }}" class="btn-danger bg-white">
+                        <a href="{{ route('reports.create', $post->post_id) }}" class="btn-danger bg-white text-xs">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" />
                             </svg>

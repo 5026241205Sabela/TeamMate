@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
 {
@@ -23,6 +22,7 @@ class Post extends Model
         'description',
         'poster',
         'member_criteria',
+        'needed_members',
         'post_status',
         'date_created',
         'status_change_time',
@@ -32,6 +32,7 @@ class Post extends Model
     protected function casts(): array
     {
         return [
+            'needed_members' => 'integer',
             'date_created' => 'datetime',
             'status_change_time' => 'datetime',
             'deletion_schedule' => 'datetime',
@@ -53,35 +54,89 @@ class Post extends Model
         return $this->hasMany(JoinRequest::class, 'post_id', 'post_id');
     }
 
+    public function acceptedJoinRequests(): HasMany
+    {
+        return $this->hasMany(JoinRequest::class, 'post_id', 'post_id')
+            ->where('request_status', 'accepted')
+            ->orderBy('request_date')
+            ->orderBy('request_id');
+    }
+
+    /**
+     * Total number of teammates needed for this recruitment post.
+     */
+    public function neededMembers(): int
+    {
+        return max(1, (int) ($this->needed_members ?? 1));
+    }
+
+    /**
+     * Number of applicants already accepted for this post.
+     */
+    public function acceptedMembersCount(): int
+    {
+        if (isset($this->accepted_join_requests_count)) {
+            return (int) $this->accepted_join_requests_count;
+        }
+
+        if ($this->relationLoaded('acceptedJoinRequests')) {
+            return $this->acceptedJoinRequests->count();
+        }
+
+        return $this->acceptedJoinRequests()->count();
+    }
+
+    /**
+     * Remaining open slots before recruitment quota is full.
+     */
+    public function remainingSlots(): int
+    {
+        return max(0, $this->neededMembers() - $this->acceptedMembersCount());
+    }
+
+    /**
+     * Percentage (0-100) of needed teammate slots currently filled.
+     */
+    public function fillPercentage(): int
+    {
+        return (int) min(100, round(($this->acceptedMembersCount() / $this->neededMembers()) * 100));
+    }
+
+    /**
+     * Extract up to 4 short skill/role tags when criteria is written as comma or line-separated keywords.
+     *
+     * @return list<string>
+     */
+    public function criteriaTags(): array
+    {
+        $raw = trim((string) $this->member_criteria);
+
+        if ($raw === '' || (! str_contains($raw, ',') && ! str_contains($raw, "\n") && ! str_contains($raw, ';'))) {
+            return [];
+        }
+
+        $tags = collect(preg_split('/[,;\r\n]+/', $raw) ?: [])
+            ->map(fn (string $part): string => trim(ltrim($part, "-•* \t")))
+            ->filter(fn (string $part): bool => $part !== '' && mb_strlen($part) <= 32)
+            ->unique()
+            ->take(4)
+            ->values()
+            ->all();
+
+        return count($tags) >= 2 ? $tags : [];
+    }
+
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class, 'post_id', 'post_id');
     }
 
     /**
-     * Resolve the local filesystem path for the uploaded competition poster, if it exists.
-     */
-    public function resolvePosterPath(): ?string
-    {
-        if (! filled($this->poster)) {
-            return null;
-        }
-
-        foreach (['public', 'local'] as $disk) {
-            if (Storage::disk($disk)->exists($this->poster)) {
-                return Storage::disk($disk)->path($this->poster);
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Determine whether the competition poster file exists on storage.
+     * Determine whether the competition poster file exists on local or shared database storage.
      */
     public function hasPosterFile(): bool
     {
-        return $this->resolvePosterPath() !== null;
+        return StoredFile::exists($this->poster, ['public', 'local']);
     }
 
     /**
@@ -123,11 +178,11 @@ class Post extends Model
 
             DB::afterCommit(function () use ($filePaths, $posterPath): void {
                 foreach ($filePaths as $path) {
-                    Storage::disk('local')->delete($path);
+                    StoredFile::deletePath($path, ['local']);
                 }
 
                 if (filled($posterPath)) {
-                    Storage::disk('public')->delete($posterPath);
+                    StoredFile::deletePath($posterPath, ['public', 'local']);
                 }
             });
         });

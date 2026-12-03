@@ -6,11 +6,12 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\JoinRequest;
 use App\Models\Post;
+use App\Models\StoredFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
@@ -36,10 +37,19 @@ class CompetitionPostController extends Controller
     {
         $account = $this->authenticatedAccount();
 
-        $posts = Post::with('category')
+        $posts = Post::with([
+            'category',
+            'acceptedJoinRequests.account:account_id,full_name,profile_photo',
+        ])
             ->where('account_id', $account->account_id)
             ->orderByDesc('date_created')
             ->get();
+
+        StoredFile::preloadPaths([
+            $account->profile_photo,
+            ...$posts->pluck('poster')->all(),
+            ...$posts->flatMap(fn (Post $post) => $post->acceptedJoinRequests->pluck('account.profile_photo'))->all(),
+        ]);
 
         return view('posts.my-posts', [
             'posts' => $posts,
@@ -54,8 +64,9 @@ class CompetitionPostController extends Controller
         $account = $this->authenticatedAccount();
 
         $post = Post::with([
-            'account:account_id,full_name,university,email',
+            'account:account_id,full_name,university,email,profile_photo',
             'category:category_id,category_name',
+            'acceptedJoinRequests.account:account_id,full_name,university,profile_photo',
         ])
             ->withCount('joinRequests')
             ->findOrFail($id);
@@ -68,6 +79,13 @@ class CompetitionPostController extends Controller
                 ->where('account_id', $account->account_id)
                 ->first();
 
+        StoredFile::preloadPaths([
+            $account->profile_photo,
+            $post->poster,
+            $post->account?->profile_photo,
+            ...$post->acceptedJoinRequests->pluck('account.profile_photo')->all(),
+        ]);
+
         return view('posts.show', [
             'post' => $post,
             'isOwner' => $isOwner,
@@ -76,17 +94,17 @@ class CompetitionPostController extends Controller
     }
 
     /**
-     * Stream the uploaded competition poster directly from storage without requiring public/storage symlinks.
+     * Stream the uploaded competition poster from local or shared database storage.
      */
-    public function poster(Post $post): BinaryFileResponse
+    public function poster(Post $post): BinaryFileResponse|Response
     {
-        $path = $post->resolvePosterPath();
-
-        abort_unless($path !== null, 404);
-
-        return response()->file($path, [
+        $response = StoredFile::toResponse($post->poster, ['public', 'local'], [
             'Cache-Control' => 'public, max-age=3600',
         ]);
+
+        abort_unless($response !== null, 404);
+
+        return $response;
     }
 
     /**
@@ -192,6 +210,7 @@ class CompetitionPostController extends Controller
                     'mimes:jpg,jpeg,png,webp',
                     'max:2048',
                 ],
+                'needed_members' => ['required', 'integer', 'min:1', 'max:10'],
                 'member_criteria' => ['nullable', 'string'],
             ],
             [
@@ -204,14 +223,18 @@ class CompetitionPostController extends Controller
                 'poster.image' => 'File poster harus berupa gambar.',
                 'poster.mimes' => 'Format poster harus JPG, JPEG, PNG, atau WEBP.',
                 'poster.max' => 'Ukuran poster maksimal 2 MB.',
+                'needed_members.required' => 'Jumlah anggota yang dibutuhkan wajib diisi.',
+                'needed_members.integer' => 'Jumlah anggota harus berupa angka bulat.',
+                'needed_members.min' => 'Minimal membutuhkan 1 anggota tim.',
+                'needed_members.max' => 'Maksimal 10 anggota tim per postingan.',
             ]
         );
 
         // Get the currently logged-in account.
         $account = $this->authenticatedAccount();
 
-        // Upload the competition poster.
-        $posterPath = $request->file('poster')->store('posters', 'public');
+        // Upload the competition poster (saved locally and synced to shared database storage).
+        $posterPath = StoredFile::storeUploaded($request->file('poster'), 'posters', 'public');
 
         if (! $posterPath) {
             return back()
@@ -227,12 +250,13 @@ class CompetitionPostController extends Controller
                     'title' => $validated['title'],
                     'description' => $validated['description'],
                     'poster' => $posterPath,
+                    'needed_members' => (int) $validated['needed_members'],
                     'member_criteria' => $validated['member_criteria'] ?? null,
                     'post_status' => 'active',
                 ]);
             });
         } catch (Throwable $exception) {
-            Storage::disk('public')->delete($posterPath);
+            StoredFile::deletePath($posterPath, ['public']);
 
             report($exception);
 
@@ -242,7 +266,7 @@ class CompetitionPostController extends Controller
         }
 
         return redirect()
-            ->route('posts.show', $post->post_id)
+            ->route('home')
             ->with('success', 'Competition post berhasil dipublikasikan!');
     }
 }

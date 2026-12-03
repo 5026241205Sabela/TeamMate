@@ -25,6 +25,7 @@ class Account extends Authenticatable implements MustVerifyEmail
         'university',
         'nim',
         'ktm',
+        'profile_photo',
         'password',
         'role',
         'verification_status',
@@ -49,6 +50,43 @@ class Account extends Authenticatable implements MustVerifyEmail
     public function isApprovedByAdmin(): bool
     {
         return ($this->verification_status ?? 'approved') === 'approved';
+    }
+
+    /**
+     * Build 1-2 uppercase initials from the account holder's full name.
+     */
+    public function initials(): string
+    {
+        $initials = collect(explode(' ', trim((string) $this->full_name)))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
+            ->implode('');
+
+        return $initials !== '' ? $initials : 'TM';
+    }
+
+    /**
+     * Determine whether the profile photo file exists on local or shared database storage.
+     */
+    public function hasProfilePhoto(): bool
+    {
+        return StoredFile::exists($this->profile_photo, ['public', 'local']);
+    }
+
+    /**
+     * Return the application route URL for serving the profile photo, or null when unavailable.
+     */
+    public function profilePhotoUrl(): ?string
+    {
+        if (! $this->hasProfilePhoto()) {
+            return null;
+        }
+
+        return route('profiles.photo', [
+            'account' => $this->account_id,
+            'v' => substr(md5((string) $this->profile_photo), 0, 10),
+        ]);
     }
 
     /**

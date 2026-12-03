@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Account;
+use App\Models\StoredFile;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -39,6 +40,8 @@ expect()->extend('toBeOne', function () {
  */
 function createTestSchema(): void
 {
+    StoredFile::flushCache();
+
     if (Schema::hasTable('accounts')) {
         return;
     }
@@ -52,6 +55,7 @@ function createTestSchema(): void
         $table->string('university')->nullable();
         $table->string('nim', 30)->nullable()->unique();
         $table->string('ktm')->nullable();
+        $table->string('profile_photo', 255)->nullable();
         $table->string('password');
         $table->string('role', 30)->default('student');
         $table->string('verification_status', 30)->default('approved');
@@ -72,6 +76,7 @@ function createTestSchema(): void
         $table->text('description')->nullable();
         $table->string('poster')->nullable();
         $table->text('member_criteria')->nullable();
+        $table->unsignedSmallInteger('needed_members')->default(3);
         $table->string('post_status', 50)->default('active');
         $table->timestamp('date_created')->useCurrent();
         $table->timestamp('status_change_time')->nullable();
@@ -109,6 +114,14 @@ function createTestSchema(): void
         $table->unsignedInteger('account_id');
         $table->text('message');
         $table->timestamp('time_created')->useCurrent();
+    });
+
+    Schema::create('stored_files', function (Blueprint $table) {
+        $table->string('path', 255)->primary();
+        $table->string('mime_type', 100);
+        $table->unsignedInteger('size')->default(0);
+        $table->longText('contents');
+        $table->timestamp('created_at')->useCurrent();
     });
 }
 

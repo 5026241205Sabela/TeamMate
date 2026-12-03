@@ -7,13 +7,15 @@ use App\Models\JoinRequest;
 use App\Models\Notification;
 use App\Models\Post;
 use App\Models\RequirementFile;
+use App\Models\StoredFile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Throwable;
 
 class JoinRequestController extends Controller
@@ -63,7 +65,7 @@ class JoinRequestController extends Controller
         );
 
         $file = $request->file('requirement_file');
-        $storedPath = $file->store('requirements', 'local');
+        $storedPath = StoredFile::storeUploaded($file, 'requirements', 'local');
 
         if (! $storedPath) {
             return back()->with('error', 'File persyaratan gagal diunggah. Silakan coba lagi.');
@@ -93,7 +95,7 @@ class JoinRequestController extends Controller
                 ]);
             });
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPath);
+            StoredFile::deletePath($storedPath, ['local']);
             report($exception);
 
             return back()->with('error', 'Permintaan bergabung gagal disimpan. Silakan coba lagi.');
@@ -116,6 +118,7 @@ class JoinRequestController extends Controller
 
         if ($postId > 0) {
             $filteredPost = Post::query()
+                ->withCount('acceptedJoinRequests')
                 ->where('post_id', $postId)
                 ->where('account_id', $account->account_id)
                 ->first();
@@ -123,7 +126,7 @@ class JoinRequestController extends Controller
 
         $joinRequests = JoinRequest::with([
             'account',
-            'post',
+            'post' => fn ($query) => $query->withCount('acceptedJoinRequests'),
             'requirementFile',
         ])
             ->whereHas('post', fn (Builder $query) => $query->where('account_id', $account->account_id))
@@ -133,6 +136,11 @@ class JoinRequestController extends Controller
 
         $pendingRequests = $joinRequests->where('request_status', 'pending');
         $reviewedRequests = $joinRequests->whereIn('request_status', ['accepted', 'declined']);
+
+        StoredFile::preloadPaths([
+            $account->profile_photo,
+            ...$joinRequests->pluck('account.profile_photo')->all(),
+        ]);
 
         return view('posts.join-requests', [
             'joinRequests' => $joinRequests,
@@ -170,20 +178,72 @@ class JoinRequestController extends Controller
         }
 
         $status = $validated['request_status'];
+        $quotaFull = false;
+        $alreadyReviewed = false;
 
-        DB::transaction(function () use ($joinRequest, $status): void {
-            $joinRequest->update([
+        DB::transaction(function () use ($joinRequest, $status, &$quotaFull, &$alreadyReviewed): void {
+            /** @var Post $lockedPost */
+            $lockedPost = Post::query()
+                ->where('post_id', $joinRequest->post_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $freshRequest = JoinRequest::query()
+                ->where('request_id', $joinRequest->request_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($freshRequest->request_status !== 'pending') {
+                $alreadyReviewed = true;
+
+                return;
+            }
+
+            if ($status === 'accepted') {
+                $acceptedCount = JoinRequest::query()
+                    ->where('post_id', $lockedPost->post_id)
+                    ->where('request_status', 'accepted')
+                    ->count();
+
+                if ($acceptedCount >= $lockedPost->neededMembers()) {
+                    $quotaFull = true;
+
+                    return;
+                }
+            }
+
+            $freshRequest->update([
                 'request_status' => $status,
             ]);
+
+            if ($status === 'accepted') {
+                $newAcceptedCount = JoinRequest::query()
+                    ->where('post_id', $lockedPost->post_id)
+                    ->where('request_status', 'accepted')
+                    ->count();
+
+                if ($newAcceptedCount >= $lockedPost->neededMembers() && $lockedPost->post_status === 'active') {
+                    $lockedPost->post_status = 'closed';
+                    $lockedPost->save();
+                }
+            }
 
             $statusLabel = $status === 'accepted' ? 'diterima' : 'ditolak';
 
             Notification::create([
-                'account_id' => $joinRequest->account_id,
-                'message' => "Permintaan bergabung kamu pada postingan \"{$joinRequest->post->title}\" telah {$statusLabel}.",
+                'account_id' => $freshRequest->account_id,
+                'message' => "Permintaan bergabung kamu pada postingan \"{$lockedPost->title}\" telah {$statusLabel}.",
                 'time_created' => now(),
             ]);
         });
+
+        if ($alreadyReviewed) {
+            return back()->with('error', 'This request has already been reviewed.');
+        }
+
+        if ($quotaFull) {
+            return back()->with('error', 'Kuota anggota untuk postingan ini sudah penuh.');
+        }
 
         $flashMessage = $status === 'accepted'
             ? 'Join request berhasil diterima.'
@@ -199,7 +259,7 @@ class JoinRequestController extends Controller
     /**
      * Allow the post owner or applicant to view/download the uploaded requirement file.
      */
-    public function downloadFile(Request $request, JoinRequest $joinRequest): BinaryFileResponse
+    public function downloadFile(Request $request, JoinRequest $joinRequest): BinaryFileResponse|Response
     {
         $joinRequest->loadMissing(['post', 'requirementFile']);
 
@@ -210,11 +270,18 @@ class JoinRequestController extends Controller
         abort_unless(in_array($currentAccountId, [$ownerId, $applicantId], true), 403);
 
         $file = $joinRequest->requirementFile;
-        abort_unless($file && filled($file->file_location) && Storage::disk('local')->exists($file->file_location), 404);
+        abort_unless($file && filled($file->file_location), 404);
 
-        return response()->file(Storage::disk('local')->path($file->file_location), [
-            'Content-Disposition' => 'inline; filename="'.addslashes($file->file_name).'"',
+        $response = StoredFile::toResponse($file->file_location, ['local'], [
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_INLINE,
+                basename((string) $file->file_name) ?: 'attachment'
+            ),
         ]);
+
+        abort_unless($response !== null, 404);
+
+        return $response;
     }
 
     /**
@@ -228,7 +295,7 @@ class JoinRequestController extends Controller
                 ->with('error', 'You cannot apply to your own post.');
         }
 
-        if ($post->post_status !== 'active') {
+        if ($post->post_status !== 'active' || $post->remainingSlots() <= 0) {
             return redirect()
                 ->route('posts.show', $post->post_id)
                 ->with('error', 'This post is no longer accepting applications.');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\StoredFile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,8 +58,12 @@ class PostController extends Controller
      */
     private function queryActivePosts(string $keyword = '', int $categoryId = 0): LengthAwarePaginator
     {
-        return Post::query()
-            ->with(['account:account_id,full_name,university', 'category:category_id,category_name'])
+        $posts = Post::query()
+            ->with([
+                'account:account_id,full_name,university,profile_photo',
+                'category:category_id,category_name',
+                'acceptedJoinRequests.account:account_id,full_name,profile_photo',
+            ])
             ->where('post_status', 'active')
             ->when($categoryId > 0, fn (Builder $query) => $query->where('category_id', $categoryId))
             ->when($keyword !== '', function (Builder $query) use ($keyword): void {
@@ -73,5 +78,14 @@ class PostController extends Controller
             ->orderByDesc('post_id')
             ->paginate(9)
             ->withQueryString();
+
+        StoredFile::preloadPaths([
+            auth()->user()?->profile_photo,
+            ...$posts->getCollection()->pluck('poster')->all(),
+            ...$posts->getCollection()->pluck('account.profile_photo')->all(),
+            ...$posts->getCollection()->flatMap(fn (Post $post) => $post->acceptedJoinRequests->pluck('account.profile_photo'))->all(),
+        ]);
+
+        return $posts;
     }
 }

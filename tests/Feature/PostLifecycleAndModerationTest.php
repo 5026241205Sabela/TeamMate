@@ -70,21 +70,25 @@ test('F4: creating a competition post saves the poster and redirects to the new 
             'title' => 'Business Case Competition 2026',
             'category_id' => $category->category_id,
             'description' => 'Dicari analyst dan presenter.',
-            'member_criteria' => 'Terbuka untuk jurusan manajemen dan TI.',
+            'needed_members' => 4,
+            'member_criteria' => 'Business Analyst, Presenter, Pitching',
             'poster' => UploadedFile::fake()->image('poster.jpg', 600, 400),
         ]);
 
     $post = Post::where('title', 'Business Case Competition 2026')->first();
-    expect($post)->not->toBeNull();
+    expect($post)->not->toBeNull()
+        ->and($post->needed_members)->toBe(4)
+        ->and($post->remainingSlots())->toBe(4);
     Storage::disk('public')->assertExists($post->poster);
 
-    $response->assertRedirect(route('posts.show', $post->post_id))
+    $response->assertRedirect(route('home'))
         ->assertSessionHas('success');
 
     $this->actingAs($owner)
         ->get(route('posts.show', $post->post_id))
         ->assertOk()
-        ->assertSee(route('posts.poster', $post->post_id), false);
+        ->assertSee(route('posts.poster', $post->post_id), false)
+        ->assertSee('0 / 4 slot terisi');
 
     $this->actingAs($owner)
         ->get(route('posts.poster', $post->post_id))
@@ -96,6 +100,16 @@ test('F4: creating a competition post saves the poster and redirects to the new 
     $this->actingAs($owner)
         ->get(route('posts.poster', $postWithoutPoster->post_id))
         ->assertNotFound();
+
+    $this->actingAs($owner)
+        ->post(route('posts.store'), [
+            'title' => 'Over Quota Post',
+            'category_id' => $category->category_id,
+            'description' => 'Terlalu banyak anggota.',
+            'needed_members' => 11,
+            'poster' => UploadedFile::fake()->image('poster2.jpg', 600, 400),
+        ])
+        ->assertSessionHasErrors('needed_members');
 });
 
 test('F5: post owner can delete their own post including related join requests and reports, while non-owners cannot', function () {
@@ -316,4 +330,68 @@ test('F10 & F11: student submits pending report with description check, admin ca
         ->assertOk()
         ->assertSee($owner->full_name)
         ->assertSee($owner->nim);
+});
+
+test('member quota allows more applicants than slots, decrements remaining quota on each accept, auto-closes when full, and blocks over-accepting', function () {
+    $owner = makeAccount(['full_name' => 'Ketua Tim', 'email' => 'ketua@student.test', 'nim' => '5026249000']);
+    $post = createPostForAccount($owner, [
+        'title' => 'Hackathon Kuota 4',
+        'needed_members' => 4,
+        'member_criteria' => 'Laravel, Figma, Pitching',
+    ]);
+
+    $requests = collect(range(1, 5))->map(function (int $index) use ($post): JoinRequest {
+        $applicant = makeAccount([
+            'full_name' => "Pelamar {$index}",
+            'email' => "pelamar{$index}@student.test",
+            'nim' => "502624900{$index}",
+        ]);
+
+        return JoinRequest::create([
+            'account_id' => $applicant->account_id,
+            'post_id' => $post->post_id,
+            'request_status' => 'pending',
+        ]);
+    });
+
+    // All 5 applicants are pending; remaining quota is still 4 of 4.
+    expect($post->fresh()->remainingSlots())->toBe(4);
+
+    // Accept 1st applicant -> remaining quota becomes 3 of 4, post stays active.
+    $this->actingAs($owner)
+        ->patch(route('join-requests.update-status', $requests[0]->request_id), ['request_status' => 'accepted'])
+        ->assertRedirect(route('join-requests.index'))
+        ->assertSessionHas('success');
+
+    $post->refresh();
+    expect($post->acceptedMembersCount())->toBe(1)
+        ->and($post->remainingSlots())->toBe(3)
+        ->and($post->post_status)->toBe('active');
+
+    $this->actingAs($owner)
+        ->get(route('posts.show', $post->post_id))
+        ->assertOk()
+        ->assertSee('1 / 4 slot terisi');
+
+    // Accept 2nd, 3rd, and 4th applicants -> quota fills (4/4) and post auto-closes.
+    foreach ([1, 2, 3] as $idx) {
+        $this->actingAs($owner)
+            ->patch(route('join-requests.update-status', $requests[$idx]->request_id), ['request_status' => 'accepted'])
+            ->assertRedirect(route('join-requests.index'))
+            ->assertSessionHas('success');
+    }
+
+    $post->refresh();
+    expect($post->acceptedMembersCount())->toBe(4)
+        ->and($post->remainingSlots())->toBe(0)
+        ->and($post->post_status)->toBe('closed');
+
+    // Accepting the 5th applicant is blocked because quota is full.
+    $this->actingAs($owner)
+        ->from(route('join-requests.index'))
+        ->patch(route('join-requests.update-status', $requests[4]->request_id), ['request_status' => 'accepted'])
+        ->assertRedirect(route('join-requests.index'))
+        ->assertSessionHas('error', 'Kuota anggota untuk postingan ini sudah penuh.');
+
+    expect($requests[4]->fresh()->request_status)->toBe('pending');
 });

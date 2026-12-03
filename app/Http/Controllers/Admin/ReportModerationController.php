@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\Post;
 use App\Models\Report;
+use App\Models\StoredFile;
 use Illuminate\Contracts\Database\Eloquent\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -53,6 +54,11 @@ class ReportModerationController extends Controller
                 ->orderByDesc('report_date')
                 ->get()
             : collect();
+
+        StoredFile::preloadPaths([
+            ...$reportedPosts->pluck('poster')->all(),
+            ...$dismissedReports->pluck('post.poster')->all(),
+        ]);
 
         return view('admin.reports', [
             'reportedPosts' => $reportedPosts,

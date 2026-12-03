@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Account;
+use App\Models\StoredFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Throwable;
 
@@ -26,7 +26,7 @@ class RegisterController extends Controller
      */
     public function store(RegisterRequest $request): RedirectResponse
     {
-        $ktmPath = $request->file('ktm')->store('ktm');
+        $ktmPath = StoredFile::storeUploaded($request->file('ktm'), 'ktm', 'local');
         $email = $request->string('email')->toString();
         $nim = $request->string('student_id')->toString();
 
@@ -57,7 +57,7 @@ class RegisterController extends Controller
             if ($rejectedAccounts->isNotEmpty()) {
                 foreach ($rejectedAccounts as $oldAccount) {
                     if ($oldAccount->ktm && str_starts_with($oldAccount->ktm, 'ktm/')) {
-                        Storage::delete($oldAccount->ktm);
+                        StoredFile::deletePath($oldAccount->ktm, ['local']);
                     }
                 }
 
@@ -74,7 +74,7 @@ class RegisterController extends Controller
                 $account = Account::create($attributes);
             }
         } catch (Throwable $exception) {
-            Storage::delete($ktmPath);
+            StoredFile::deletePath($ktmPath, ['local']);
 
             throw $exception;
         }

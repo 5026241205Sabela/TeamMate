@@ -5,11 +5,11 @@
         $universityName = $post->account?->university ?? 'University';
         $postedTime = $post->date_created ? $post->date_created->diffForHumans() : 'Just now';
         $posterUrl = $post->posterUrl();
-        $initials = collect(explode(' ', trim($authorName)))
-            ->filter()
-            ->take(2)
-            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
-            ->implode('') ?: 'TM';
+        $authorProfileUrl = $post->account ? route('profiles.show', $post->account->account_id) : null;
+        $needed = $post->neededMembers();
+        $accepted = $post->acceptedMembersCount();
+        $remaining = $post->remainingSlots();
+        $criteriaTags = $post->criteriaTags();
     @endphp
 
     <article
@@ -17,70 +17,93 @@
         style="--i: {{ $loop->index }}"
         data-post-card
     >
-        {{-- Uniform 16:9 / h-40 Poster / Cover Header --}}
-        <div class="relative flex h-40 w-full shrink-0 flex-col justify-between overflow-hidden border-b border-slate-100 bg-slate-100 p-4">
-            @if ($posterUrl)
+        {{-- Top Dispatch Header Strip (Matches Reference Blueprint Card) --}}
+        <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-[#f6f8fc] px-5 py-3">
+            <div class="flex items-center gap-2">
+                <span class="size-2 rounded-full {{ $remaining === 0 ? 'bg-amber-500' : 'bg-emerald-500' }}"></span>
+                <span class="text-xs font-semibold text-navy-900">
+                    {{ $remaining === 0 ? 'Kuota Penuh' : 'Still Looking' }}
+                </span>
+            </div>
+            <span class="rounded-md bg-navy-900 px-2.5 py-1 text-[11px] font-semibold text-white">
+                {{ $categoryName }}
+            </span>
+        </div>
+
+        {{-- Poster Preview Banner --}}
+        @if ($posterUrl)
+            <a
+                href="{{ route('posts.show', $post->post_id) }}"
+                class="relative block h-40 w-full shrink-0 overflow-hidden border-b border-slate-100 bg-[#0b1528]"
+            >
                 <img
                     src="{{ $posterUrl }}"
                     alt="{{ $post->title }}"
-                    class="absolute inset-0 size-full object-cover"
+                    class="size-full object-cover transition duration-300 hover:scale-[1.02]"
                     loading="lazy"
                     onerror="this.style.display='none'"
                 >
-                <div class="absolute inset-0 bg-slate-900/25"></div>
-            @else
-                <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div class="flex flex-col items-center gap-1.5 text-slate-400">
-                        <svg class="size-8 stroke-[1.6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                            <rect x="3" y="4" width="18" height="16" rx="2.5" />
-                            <circle cx="8.5" cy="9.5" r="1.5" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
-                        </svg>
-                        <span class="text-[11px] font-semibold tracking-wide uppercase">{{ $categoryName }}</span>
-                    </div>
-                </div>
-            @endif
+            </a>
+        @endif
 
-            <div class="relative z-10 flex items-center justify-between gap-2">
-                <span class="rounded-lg bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#2160f5] shadow-2xs backdrop-blur-xs">
-                    {{ $categoryName }}
-                </span>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e6f9ec] px-2.5 py-1 text-[11px] font-bold text-[#139447] shadow-2xs">
-                    <span class="size-1.5 rounded-full bg-[#139447]"></span>
-                    Still Looking
-                </span>
-            </div>
-        </div>
-
-        {{-- Uniform Card Body --}}
+        {{-- Structured Card Body (Title + Slot Counter + Skill Tags + Avatar Slots + Progress Bar) --}}
         <div class="flex flex-1 flex-col justify-between p-5">
             <div>
-                <h3 class="line-clamp-2 min-h-[2.75rem] text-base leading-snug font-bold text-navy-900" title="{{ $post->title }}">
-                    {{ $post->title }}
-                </h3>
+                <div class="flex items-start justify-between gap-3">
+                    <h3 class="line-clamp-2 text-base leading-snug font-bold text-navy-900" title="{{ $post->title }}">
+                        <a href="{{ route('posts.show', $post->post_id) }}" class="hover:text-[#2160f5]">
+                            {{ $post->title }}
+                        </a>
+                    </h3>
+                    <span class="shrink-0 pt-0.5 font-mono text-xs font-semibold tabular-nums {{ $remaining === 0 ? 'text-emerald-700' : 'text-sky-700' }}">
+                        {{ $accepted }} / {{ $needed }} slot terisi
+                    </span>
+                </div>
 
                 <p class="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-slate-600">
                     {{ $post->description ?: 'No additional description provided.' }}
                 </p>
 
-                <div class="mt-3.5 min-h-[4.5rem] rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-700">
-                    <span class="font-semibold text-navy-900">Team Criteria:</span>
-                    <p class="mt-0.5 line-clamp-2">
-                        {{ $post->member_criteria ?: 'Open to committed students from any major.' }}
-                    </p>
-                </div>
+                @if ($criteriaTags !== [])
+                    <div class="mt-3.5 flex flex-wrap gap-1.5">
+                        @foreach ($criteriaTags as $tag)
+                            <span class="rounded-lg border border-slate-200 bg-[#f6f8fc] px-2.5 py-1 text-xs font-medium text-navy-800">
+                                {{ $tag }}
+                            </span>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="mt-3.5 rounded-xl border border-slate-100 bg-[#f6f8fc] px-3.5 py-2.5 text-xs leading-relaxed text-slate-700">
+                        <span class="font-semibold text-navy-900">Kriteria:</span>
+                        <span class="line-clamp-2">{{ $post->member_criteria ?: 'Terbuka untuk mahasiswa berkomitmen dari berbagai jurusan.' }}</span>
+                    </div>
+                @endif
+
+                {{-- Overlapping Teammate Avatars + Open Slot Circles + Fill Progress Bar --}}
+                <x-post-slots :post="$post" class="mt-4 pt-1" />
             </div>
 
-            <div class="mt-4 pt-4">
-                <div class="flex items-center gap-3 border-t border-slate-100 pt-3.5">
-                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#079b72] text-xs font-bold text-white">
-                        {{ $initials }}
-                    </span>
-                    <div class="min-w-0 flex-1 text-xs">
-                        <p class="truncate font-semibold text-navy-900">{{ $authorName }}</p>
-                        <p class="truncate text-slate-500">{{ $universityName }} &middot; {{ $postedTime }}</p>
+            <div class="mt-4 pt-3">
+                @if ($authorProfileUrl)
+                    <a
+                        href="{{ $authorProfileUrl }}"
+                        class="group flex items-center gap-3 border-t border-slate-100 pt-3.5"
+                    >
+                        <x-avatar :account="$post->account" size="sm" class="transition group-hover:ring-2 group-hover:ring-[#2160f5]" />
+                        <div class="min-w-0 flex-1 text-xs">
+                            <p class="truncate font-semibold text-navy-900 transition group-hover:text-[#2160f5]">{{ $authorName }}</p>
+                            <p class="truncate text-slate-500">{{ $universityName }} &middot; {{ $postedTime }}</p>
+                        </div>
+                    </a>
+                @else
+                    <div class="flex items-center gap-3 border-t border-slate-100 pt-3.5">
+                        <x-avatar :account="$post->account" size="sm" />
+                        <div class="min-w-0 flex-1 text-xs">
+                            <p class="truncate font-semibold text-navy-900">{{ $authorName }}</p>
+                            <p class="truncate text-slate-500">{{ $universityName }} &middot; {{ $postedTime }}</p>
+                        </div>
                     </div>
-                </div>
+                @endif
 
 
                 <div class="mt-3.5 grid grid-cols-2 gap-2">
@@ -99,13 +122,17 @@
                         >
                             My Post
                         </a>
-                    @else
+                    @elseif ($remaining > 0)
                         <a
                             href="{{ route('join-requests.create', $post->post_id) }}"
                             class="btn-primary w-full border-emerald-600 bg-emerald-600 px-3 py-2 text-xs hover:border-emerald-700 hover:bg-emerald-700"
                         >
                             Apply
                         </a>
+                    @else
+                        <span class="btn w-full cursor-not-allowed bg-slate-100 px-3 py-2 text-xs text-slate-500">
+                            Kuota Penuh
+                        </span>
                     @endif
                 </div>
 
