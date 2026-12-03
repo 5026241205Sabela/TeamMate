@@ -30,12 +30,12 @@
             </span>
         </div>
 
-        {{-- Poster Preview Banner --}}
-        @if ($posterUrl)
-            <a
-                href="{{ route('posts.show', $post->post_id) }}"
-                class="relative block h-40 w-full shrink-0 overflow-hidden border-b border-slate-100 bg-[#0b1528]"
-            >
+        {{-- Uniform h-40 Poster / Fallback Cover Slot (keeps every card row equal height) --}}
+        <a
+            href="{{ route('posts.show', $post->post_id) }}"
+            class="relative flex h-40 w-full shrink-0 items-center justify-center overflow-hidden border-b border-slate-100 {{ $posterUrl ? 'bg-[#0b1528]' : 'bg-slate-100/80' }}"
+        >
+            @if ($posterUrl)
                 <img
                     src="{{ $posterUrl }}"
                     alt="{{ $post->title }}"
@@ -43,13 +43,22 @@
                     loading="lazy"
                     onerror="this.style.display='none'"
                 >
-            </a>
-        @endif
+            @else
+                <div class="flex flex-col items-center gap-1.5 text-slate-400">
+                    <svg class="size-8 stroke-[1.6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                        <circle cx="8.5" cy="9.5" r="1.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
+                    </svg>
+                    <span class="text-[11px] font-semibold tracking-wider uppercase">{{ $categoryName }}</span>
+                </div>
+            @endif
+        </a>
 
-        {{-- Structured Card Body (Title + Slot Counter + Skill Tags + Avatar Slots + Progress Bar) --}}
+        {{-- Structured Card Body (Uniform Vertical Rhythm Across All Cards) --}}
         <div class="flex flex-1 flex-col justify-between p-5">
             <div>
-                <div class="flex items-start justify-between gap-3">
+                <div class="flex min-h-[2.75rem] items-start justify-between gap-3">
                     <h3 class="line-clamp-2 text-base leading-snug font-bold text-navy-900" title="{{ $post->title }}">
                         <a href="{{ route('posts.show', $post->post_id) }}" class="hover:text-[#2160f5]">
                             {{ $post->title }}
@@ -64,20 +73,22 @@
                     {{ $post->description ?: 'No additional description provided.' }}
                 </p>
 
-                @if ($criteriaTags !== [])
-                    <div class="mt-3.5 flex flex-wrap gap-1.5">
-                        @foreach ($criteriaTags as $tag)
-                            <span class="rounded-lg border border-slate-200 bg-[#f6f8fc] px-2.5 py-1 text-xs font-medium text-navy-800">
-                                {{ $tag }}
-                            </span>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="mt-3.5 rounded-xl border border-slate-100 bg-[#f6f8fc] px-3.5 py-2.5 text-xs leading-relaxed text-slate-700">
-                        <span class="font-semibold text-navy-900">Kriteria:</span>
-                        <span class="line-clamp-2">{{ $post->member_criteria ?: 'Terbuka untuk mahasiswa berkomitmen dari berbagai jurusan.' }}</span>
-                    </div>
-                @endif
+                <div class="mt-3.5 h-[4.5rem] overflow-hidden">
+                    @if ($criteriaTags !== [])
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($criteriaTags as $tag)
+                                <span class="rounded-lg border border-slate-200 bg-[#f6f8fc] px-2.5 py-1 text-xs font-medium text-navy-800">
+                                    {{ $tag }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="h-full rounded-xl border border-slate-100 bg-[#f6f8fc] px-3.5 py-2.5 text-xs leading-relaxed text-slate-700">
+                            <span class="font-semibold text-navy-900">Kriteria:</span>
+                            <p class="mt-0.5 line-clamp-2">{{ $post->member_criteria ?: 'Terbuka untuk mahasiswa berkomitmen dari berbagai jurusan.' }}</p>
+                        </div>
+                    @endif
+                </div>
 
                 {{-- Overlapping Teammate Avatars + Open Slot Circles + Fill Progress Bar --}}
                 <x-post-slots :post="$post" class="mt-4 pt-1" />

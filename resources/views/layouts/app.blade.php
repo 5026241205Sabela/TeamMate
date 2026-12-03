@@ -66,19 +66,21 @@
             gap: 9px;
             margin: 0 0 16px;
             padding: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
             border-radius: 12px;
-            color: white;
-            background: var(--blue);
+            color: #fff;
+            background: #334155;
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms, box-shadow 180ms;
+            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms, border-color 180ms, box-shadow 180ms;
         }
 
         .create-link:hover {
-            background: #1b52d4;
+            background: #475569;
+            border-color: rgba(203, 213, 225, 0.42);
             transform: translateY(-1px);
-            box-shadow: 0 8px 20px -8px rgba(33, 96, 245, 0.65);
+            box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.65);
         }
 
         .create-link:active {
@@ -111,11 +113,9 @@
         }
 
         .nav-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 18px;
-            height: 18px;
+            display: block;
+            width: 20px;
+            height: 20px;
             flex-shrink: 0;
         }
 
@@ -566,24 +566,24 @@
 
                 <a class="nav-link {{ request()->routeIs('posts.index', 'posts.edit') || (request()->routeIs('posts.show') && ($isOwner ?? false)) ? 'active' : '' }}" href="{{ route('posts.index') }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <rect x="4" y="4" width="16" height="16" rx="2.5" />
-                        <path stroke-linecap="round" d="M8 9h8M8 13h8M8 17h5" />
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <path stroke-linecap="round" d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5.5" />
                     </svg>
                     <span>My Posts</span>
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('join-requests.*') ? 'active' : '' }}" href="{{ route('join-requests.index') }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 8v6M16 11h6" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h5.5l1.5 2.5h4L15.5 13H21" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 4h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6l2.5-9z" />
                     </svg>
                     <span>Requests</span>
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}" title="Notifications">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 9.5a6.5 6.5 0 1 1 13 0v3.8c0 .8.4 1.5 1 2L21 16.8H3l1.5-1.5c.6-.5 1-1.2 1-2V9.5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 17a2.5 2.5 0 0 0 5 0" />
                     </svg>
                     <span>Notifications</span>
                     @if ($notificationCount > 0)

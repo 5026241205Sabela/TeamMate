@@ -74,14 +74,6 @@
                 </span>
             @endif
         </div>
-
-        <span class="text-xs font-semibold tabular-nums {{ $remaining === 0 ? 'text-emerald-700' : 'text-slate-600' }}">
-            @if ($remaining === 0)
-                Kuota terpenuhi
-            @else
-                Butuh <strong class="font-mono text-navy-900">{{ $remaining }}</strong> dari <span class="font-mono">{{ $needed }}</span> orang
-            @endif
-        </span>
     </div>
 
     <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-200">

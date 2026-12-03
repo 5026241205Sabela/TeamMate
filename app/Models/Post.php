@@ -115,15 +115,33 @@ class Post extends Model
             return [];
         }
 
-        $tags = collect(preg_split('/[,;\r\n]+/', $raw) ?: [])
+        $parts = collect(preg_split('/[,;\r\n]+/', $raw) ?: [])
             ->map(fn (string $part): string => trim(ltrim($part, "-•* \t")))
-            ->filter(fn (string $part): bool => $part !== '' && mb_strlen($part) <= 32)
-            ->unique()
-            ->take(4)
-            ->values()
-            ->all();
+            ->filter(fn (string $part): bool => $part !== '')
+            ->values();
 
-        return count($tags) >= 2 ? $tags : [];
+        if ($parts->count() < 2) {
+            return [];
+        }
+
+        // Only render as skill chips when every segment looks like a concise keyword/role, not a prose sentence.
+        $isKeywordList = $parts->every(function (string $part): bool {
+            if (mb_strlen($part) > 22) {
+                return false;
+            }
+
+            if (preg_match('/^(or|and|atau|dan)\s+/i', $part) === 1) {
+                return false;
+            }
+
+            return count(preg_split('/\s+/', $part) ?: []) <= 3;
+        });
+
+        if (! $isKeywordList) {
+            return [];
+        }
+
+        return $parts->unique()->take(4)->values()->all();
     }
 
     public function reports(): HasMany
