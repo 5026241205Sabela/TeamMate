@@ -26,6 +26,7 @@ class Account extends Authenticatable implements MustVerifyEmail
         'nim',
         'ktm',
         'profile_photo',
+        'linkedin_url',
         'password',
         'role',
         'verification_status',

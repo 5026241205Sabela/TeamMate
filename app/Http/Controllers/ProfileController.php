@@ -43,6 +43,57 @@ class ProfileController extends Controller
     }
 
     /**
+     * Update the authenticated user's LinkedIn profile URL.
+     */
+    public function updateLinkedin(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(
+            [
+                'linkedin_url' => [
+                    'nullable',
+                    'string',
+                    'max:2048',
+                    'url',
+                    function ($attribute, $value, $fail) {
+                        if (! filled($value)) {
+                            return;
+                        }
+
+                        $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+                        $host = strtolower((string) parse_url($value, PHP_URL_HOST));
+                        $path = (string) parse_url($value, PHP_URL_PATH);
+
+                        if (
+                            $scheme !== 'https' ||
+                            ! in_array($host, ['linkedin.com', 'www.linkedin.com'], true) ||
+                            ! preg_match('#^/in/[^/]+/?$#i', $path)
+                        ) {
+                            $fail('Masukkan URL profil LinkedIn yang valid.');
+                        }
+                    },
+                ],
+            ],
+            [
+                'linkedin_url.url' => 'Masukkan URL LinkedIn lengkap.',
+                'linkedin_url.max' => 'URL LinkedIn maksimal 2048 karakter.',
+            ]
+        );
+
+        /** @var Account $account */
+        $account = $request->user();
+
+        $account->linkedin_url = $validated['linkedin_url'] ?? null;
+        $account->save();
+
+        return to_route('profile.show')->with(
+            'success',
+            filled($account->linkedin_url)
+                ? 'Tautan LinkedIn berhasil diperbarui!'
+                : 'Tautan LinkedIn berhasil dihapus.'
+        );
+    }
+
+    /**
      * Upload or replace the authenticated user's profile photo.
      */
     public function updatePhoto(Request $request): RedirectResponse

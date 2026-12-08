@@ -40,14 +40,18 @@
 
         {{-- Profile Hero Card --}}
         <section class="card overflow-hidden p-0">
-            {{-- Architectural Deep Campus Navy Cover Band --}}
-            <div class="h-24 border-b-4 border-[#2160f5] bg-[#0b1528] sm:h-28"></div>
-
-            <div class="px-6 pb-6 sm:px-8 sm:pb-8">
+            <div
+                class="pb-8 sm:pb-10"
+                style="
+                    padding-top: 2.5rem;
+                    padding-inline: clamp(2rem, 5vw, 4rem);
+                    padding-bottom: 2.5rem;
+                "
+            >
                 {{-- Avatar + Name + Stats Row --}}
-                <div class="-mt-12 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
-                        <div class="relative w-fit">
+                <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
+                        <div class="relative ml-4 sm:ml-6 w-fit">
                             <button
                                 type="button"
                                 id="profile-avatar-trigger"
@@ -57,23 +61,9 @@
                                 class="block rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200 transition {{ $hasPhoto ? 'cursor-pointer hover:ring-2 hover:ring-[#2160f5]' : 'cursor-default' }}"
                             >
                                 <span id="profile-avatar-frame" class="block overflow-hidden rounded-full">
-                                    <x-avatar :account="$account" size="xl" />
+                                    <x-avatar :account="$account" size="profile" />
                                 </span>
                             </button>
-
-                            @if ($isOwnProfile)
-                                <label
-                                    for="profile-photo-input"
-                                    title="Pilih foto profil baru"
-                                    class="absolute right-0.5 bottom-0.5 flex size-8 cursor-pointer items-center justify-center rounded-full bg-[#2160f5] text-white shadow-sm ring-2 ring-white transition hover:bg-[#1a52d4]"
-                                >
-                                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                        <circle cx="12" cy="13" r="4" />
-                                    </svg>
-                                    <span class="sr-only">Pilih foto profil baru</span>
-                                </label>
-                            @endif
                         </div>
 
                         <div class="pb-1">
@@ -88,7 +78,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-5 border-t border-slate-100 pt-4 sm:border-0 sm:pt-0">
+                    <div class="flex items-center gap-7 border-t border-slate-100 pt-5 sm:border-0 sm:pt-0">
                         <div>
                             <p class="font-mono text-xl font-bold text-navy-900 tabular-nums">{{ $activePostsCount }}</p>
                             <p class="text-xs font-medium text-slate-500">Lowongan Aktif</p>
@@ -103,7 +93,7 @@
 
                 {{-- Upload / Replace / Remove Profile Photo Controls (Own Profile Only) --}}
                 @if ($isOwnProfile)
-                    <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
+                    <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6">
                         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <div>
                                 <h3 class="text-sm font-bold text-navy-900">Foto Profil</h3>
@@ -159,7 +149,14 @@
                 @endif
 
                 {{-- Verified Academic & Contact Details --}}
-                <dl class="mt-6 grid gap-5 border-t border-slate-100 pt-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <dl
+                    class="mt-8 grid border-t border-slate-100 pt-8 text-sm"
+                    style="
+                        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+                        column-gap: 2.5rem;
+                        row-gap: 2rem;
+                    "
+                >
                     <div>
                         <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Email Address</dt>
                         <dd class="mt-1 font-semibold text-navy-900 break-all">
@@ -180,6 +177,76 @@
                         <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Universitas</dt>
                         <dd class="mt-1 font-semibold text-navy-900">
                             {{ $account->university ?: '-' }}
+                        </dd>
+                    </div>
+
+                    {{-- LinkedIn Profile --}}
+                    <div>
+                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                            LinkedIn
+                        </dt>
+
+                        <dd class="mt-1">
+                            @if ($isOwnProfile)
+                                <form
+                                    method="POST"
+                                    action="{{ route('profile.linkedin.update') }}"
+                                    class="space-y-2"
+                                >
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <div class="flex flex-col gap-2 sm:flex-row">
+                                        <input
+                                            type="url"
+                                            name="linkedin_url"
+                                            id="linkedin_url"
+                                            value="{{ old('linkedin_url', $account->linkedin_url) }}"
+                                            placeholder="https://www.linkedin.com/in/username/"
+                                            maxlength="2048"
+                                            class="form-input min-w-0 flex-1 text-sm"
+                                            autocomplete="url"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="btn-primary shrink-0 text-xs"
+                                        >
+                                            Simpan
+                                        </button>
+                                    </div>
+
+                                    @error('linkedin_url')
+                                        <p class="text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+
+                                    @if (filled($account->linkedin_url))
+                                        <a
+                                            href="{{ $account->linkedin_url }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-block text-xs font-semibold text-[#0A66C2] hover:underline"
+                                        >
+                                            Lihat profil LinkedIn ↗
+                                        </a>
+                                    @endif
+                                </form>
+
+                            @elseif (filled($account->linkedin_url))
+                                <a
+                                    href="{{ $account->linkedin_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-sm font-semibold text-[#0A66C2] hover:underline break-all"
+                                >
+                                    Lihat profil LinkedIn ↗
+                                </a>
+
+                            @else
+                                <span class="text-sm text-slate-500">
+                                    Belum dicantumkan
+                                </span>
+                            @endif
                         </dd>
                     </div>
 
@@ -398,7 +465,10 @@
                             const img = document.createElement('img');
                             img.src = previewObjectUrl;
                             img.alt = 'Preview foto profil baru';
-                            img.className = 'size-24 shrink-0 rounded-full object-cover ring-1 ring-slate-200/80';
+                            img.className = 'aspect-square shrink-0 rounded-full object-cover ring-1 ring-slate-200/80';
+
+                            img.style.width = 'clamp(5.5rem, 10vw, 7.5rem)';
+                            img.style.height = 'clamp(5.5rem, 10vw, 7.5rem)';
                             avatarFrame.replaceChildren(img);
                         }
 
