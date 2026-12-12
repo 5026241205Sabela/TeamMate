@@ -146,6 +146,9 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
 
+    Route::patch('/profile/linkedin', [ProfileController::class, 'updateLinkedin'])
+        ->name('profile.linkedin.update');
+
     Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
         ->name('profile.photo.update');
 
