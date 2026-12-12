@@ -56,6 +56,7 @@ function createTestSchema(): void
         $table->string('nim', 30)->nullable()->unique();
         $table->string('ktm')->nullable();
         $table->string('profile_photo', 255)->nullable();
+        $table->string('linkedin_url', 2048)->nullable();
         $table->string('password');
         $table->string('role', 30)->default('student');
         $table->string('verification_status', 30)->default('approved');

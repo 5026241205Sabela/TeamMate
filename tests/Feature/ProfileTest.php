@@ -195,3 +195,33 @@ test('uploaded profile photo and competition poster still render from shared dat
         ->assertOk()
         ->assertHeader('Content-Type', 'image/jpeg');
 });
+
+test('student can save, display, and clear a valid LinkedIn profile url while invalid urls are rejected', function () {
+    $student = makeAccount(['email' => 'linkedin@student.test', 'nim' => '5026243020']);
+
+    $this->actingAs($student)
+        ->from(route('profile.show'))
+        ->patch(route('profile.linkedin.update'), [
+            'linkedin_url' => 'https://example.com/not-linkedin',
+        ])
+        ->assertRedirect(route('profile.show'))
+        ->assertSessionHasErrors('linkedin_url');
+
+    $this->actingAs($student)
+        ->patch(route('profile.linkedin.update'), [
+            'linkedin_url' => 'https://www.linkedin.com/in/arthur-morgan/',
+        ])
+        ->assertRedirect(route('profile.show'))
+        ->assertSessionHas('success');
+
+    expect($student->fresh()->linkedin_url)->toBe('https://www.linkedin.com/in/arthur-morgan/');
+
+    $this->actingAs($student)
+        ->patch(route('profile.linkedin.update'), [
+            'linkedin_url' => null,
+        ])
+        ->assertRedirect(route('profile.show'))
+        ->assertSessionHas('success');
+
+    expect($student->fresh()->linkedin_url)->toBeNull();
+});
