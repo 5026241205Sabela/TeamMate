@@ -148,3 +148,34 @@ test('an account rejected by admin can register again with the same email and ni
         ->and($updated->verification_status)->toBe('pending')
         ->and($updated->rejection_reason)->toBeNull();
 });
+
+test('phone number rejects non-numeric text, plus prefix, and invalid digit lengths with specific messages', function (string $phone, string $expectedMessage) {
+    $this->post(route('register.store'), validRegistrationData(['phone' => $phone]))
+        ->assertSessionHasErrors(['phone' => $expectedMessage]);
+})->with([
+    'text instead of number' => ['abcde12345', 'Phone number must be numbers only (0-9), without + or spaces.'],
+    'plus prefix' => ['+628123456789', 'Phone number must be numbers only (0-9), without + or spaces.'],
+    'too short' => ['08123', 'Phone number must be between 9 and 15 digits.'],
+    'too long' => ['081234567890123456', 'Phone number must be between 9 and 15 digits.'],
+]);
+
+test('student id rejects non-numeric text and invalid digit lengths with specific messages', function (string $nim, string $expectedMessage) {
+    $this->post(route('register.store'), validRegistrationData(['student_id' => $nim]))
+        ->assertSessionHasErrors(['student_id' => $expectedMessage]);
+})->with([
+    'text instead of number' => ['NIM2026ABC', 'Student ID (NIM) must be numbers only (0-9).'],
+    'too short' => ['12345', 'Student ID (NIM) must be between 6 and 20 digits.'],
+]);
+
+test('full name and university reject numeric-only or invalid values with clear messages', function () {
+    $this->post(route('register.store'), validRegistrationData([
+        'name' => '12345',
+        'university' => '99999',
+        'password' => '1234',
+        'password_confirmation' => '1234',
+    ]))->assertSessionHasErrors([
+        'name' => 'Full name must contain letters only (no numbers or symbols).',
+        'university' => 'University must contain letters (cannot be numbers or symbols only).',
+        'password' => 'Password must be at least 8 characters.',
+    ]);
+});

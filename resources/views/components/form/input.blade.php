@@ -34,7 +34,13 @@
     @endisset
 
     @error($name)
-        <p id="{{ $name }}-error" class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+        <p id="{{ $name }}-error" role="alert" class="mt-1.5 flex items-start gap-1 text-xs font-medium text-red-600">
+            <svg class="mt-0.5 size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01" />
+            </svg>
+            <span>{{ $message }}</span>
+        </p>
     @enderror
 </div>
 

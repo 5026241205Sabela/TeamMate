@@ -18,9 +18,13 @@
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-form.input name="name" label="Full Name" placeholder="John Doe" autocomplete="name" required />
                     <x-form.input name="email" label="Email Address" type="email" placeholder="you@example.com" autocomplete="email" required />
-                    <x-form.input name="phone" label="Phone Number" type="tel" placeholder="081234567890" autocomplete="tel" required />
+                    <x-form.input name="phone" label="Phone Number" type="tel" inputmode="numeric" placeholder="081234567890" autocomplete="tel" required>
+                        <x-slot:hint>Angka saja (9–15 digit), tanpa + atau spasi.</x-slot:hint>
+                    </x-form.input>
                     <x-form.input name="university" label="University" placeholder="Universitas Indonesia" required />
-                    <x-form.input name="student_id" label="Student ID (NIM)" placeholder="2201234567" required />
+                    <x-form.input name="student_id" label="Student ID (NIM)" inputmode="numeric" placeholder="2201234567" required>
+                        <x-slot:hint>Angka saja (6–20 digit).</x-slot:hint>
+                    </x-form.input>
                     <x-form.input name="ktm" label="KTM Upload" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
                         <x-slot:hint>Format PDF, JPG, atau PNG. Maksimal 2 MB.</x-slot:hint>
                     </x-form.input>
