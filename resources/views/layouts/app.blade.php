@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -112,6 +113,31 @@
             font-weight: 600;
         }
 
+        .notification-form {
+            margin: 0;
+            width: 100%;
+            display: flow-root;
+        }
+
+        .sidebar-nav .notification-form .nav-link {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-nav .notification-form .nav-link:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-nav .notification-form .nav-link.active {
+            color: white;
+            background: var(--blue);
+            font-weight: 600;
+        }
+
         .nav-icon {
             display: block;
             width: 20px;
@@ -194,7 +220,7 @@
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms, border-color 180ms, color 180ms, box-shadow 180ms;
+            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms, border-color 180ms, box-shadow 180ms;
         }
 
         .logout-link:hover {
@@ -420,7 +446,9 @@
 
     if ($currentAccount && method_exists($currentAccount, 'notifications')) {
         try {
-            $notificationCount = $currentAccount->notifications()->count();
+            $notificationCount = $currentAccount->notifications()
+                ->where('is_read', false)
+                ->count();
         } catch (\Throwable) {
             $notificationCount = 0;
         }
@@ -567,7 +595,7 @@
                 <a class="nav-link {{ request()->routeIs('posts.index', 'posts.edit') || (request()->routeIs('posts.show') && ($isOwner ?? false)) ? 'active' : '' }}" href="{{ route('posts.index') }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="3" />
-                        <path stroke-linecap="round" d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5.5" />
                     </svg>
                     <span>My Posts</span>
                 </a>
@@ -580,16 +608,19 @@
                     <span>Requests</span>
                 </a>
 
-                <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}" title="Notifications">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 9.5a6.5 6.5 0 1 1 13 0v3.8c0 .8.4 1.5 1 2L21 16.8H3l1.5-1.5c.6-.5 1-1.2 1-2V9.5z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 17a2.5 2.5 0 0 0 5 0" />
-                    </svg>
-                    <span>Notifications</span>
-                    @if ($notificationCount > 0)
-                        <span class="notification-badge">{{ $notificationCount }}</span>
-                    @endif
-                </a>
+                <form method="POST" action="{{ route('notifications.read') }}" class="notification-form">
+                    @csrf
+                    <button type="submit" class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" title="Notifications">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 9.5a6.5 6.5 0 1 1 13 0v3.8c0 .8.4 1.5 1 2L21 16.8H3l1.5-1.5c.6-.5 1-1.2 1-2V9.5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 17a2.5 2.5 0 0 0 5 0" />
+                        </svg>
+                        <span>Notifications</span>
+                        @if ($notificationCount > 0)
+                            <span class="notification-badge">{{ $notificationCount }}</span>
+                        @endif
+                    </button>
+                </form>
             @endif
         </nav>
 
