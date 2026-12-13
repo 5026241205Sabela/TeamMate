@@ -143,6 +143,9 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
 
+    Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])
+    ->name('notifications.read');
+
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
 

@@ -17,6 +17,7 @@ class Notification extends Model
         'account_id',
         'message',
         'time_created',
+        'is_read',
     ];
 
     /**
@@ -26,6 +27,7 @@ class Notification extends Model
     {
         return [
             'time_created' => 'datetime',
+            'is_read' => 'boolean',
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
@@ -21,5 +22,20 @@ class NotificationController extends Controller
         return view('notifications.index', [
             'notifications' => $notifications,
         ]);
+    }
+
+    /**
+     * Mark all unread notifications as read.
+     */
+    public function markAsRead(Request $request): RedirectResponse
+    {
+        $request->user()
+            ->notifications()
+            ->where('is_read', false)
+            ->update([
+                'is_read' => true,
+            ]);
+
+        return to_route('notifications.index');
     }
 }

@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -24,6 +23,9 @@ return new class extends Migration
 
             $table->timestamp('time_created')
                 ->useCurrent();
+
+            // Notification Read Status
+            $table->boolean('is_read')->default(false);
 
             // Relationship with Account
             $table->foreign('account_id', 'fk_notifications_account')
