@@ -36,7 +36,13 @@
     </header>
 
     <div class="page-body space-y-6">
-        <x-form.alerts />
+        <x-form.alerts
+        :error-message="$errors->has('linkedin_url')
+        ? 'Terdapat kesalahan pada input LinkedIn. Silakan periksa kembali.'
+        : ($errors->has('profile_photo')
+            ? 'Terdapat kesalahan pada input foto profil. Silakan periksa kembali.'
+            : null)"
+        />
 
         {{-- Profile Hero Card --}}
         <section class="card overflow-hidden p-0">
