@@ -104,6 +104,6 @@ class ReportModerationController extends Controller
 
         return redirect()
             ->route('admin.reports.index')
-            ->with('success', "Laporan untuk postingan \"{$post->title}\" telah diabaikan (Keep Post). Postingan tetap dipertahankan.");
+            ->with('success', "Laporan untuk postingan \"{$post->title}\" telah diabaikan. Postingan tetap dipertahankan.");
     }
 }

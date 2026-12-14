@@ -16,6 +16,13 @@
     --color-navy-800: #152a52;
     --color-navy-900: #0f1f3d;
 
+    --color-brand: #2160f5;
+    --color-brand-dark: #1b52d4;
+    --color-page: #f5f7fb;
+    --color-ink: #0b1528;
+
+    --shadow-card: 0 1px 2px rgb(15 31 61 / 0.04), 0 8px 24px -16px rgb(15 31 61 / 0.12);
+
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -33,8 +40,14 @@
         text-wrap: balance;
     }
 
-    p {
+    /* Keep body copy naturally left-aligned with balanced line wraps so narrow cards and labels never stretch. */
+    p,
+    dd {
         text-wrap: pretty;
+    }
+
+    .text-center p {
+        text-align: center;
     }
 
     ::selection {
@@ -45,6 +58,12 @@
     input,
     textarea {
         caret-color: var(--color-sky-600);
+    }
+
+    /* Hide Edge's native reveal button so it never overlaps our custom eye toggle. */
+    input[type='password']::-ms-reveal,
+    input[type='password']::-ms-clear {
+        display: none;
     }
 
     :focus-visible {
@@ -62,8 +81,10 @@
     .btn,
     .btn-primary,
     .btn-secondary,
-    .btn-danger {
-        @apply relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2.5 text-sm font-semibold select-none focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
+    .btn-success,
+    .btn-danger,
+    .btn-danger-solid {
+        @apply relative inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border px-4 py-2 text-sm font-semibold select-none focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-45;
         transition:
             translate 200ms var(--ease-out-expo),
             scale 120ms var(--ease-out-expo),
@@ -74,32 +95,47 @@
     }
 
     .btn {
-        @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-navy-900;
+        @apply border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-navy-900;
     }
 
     .btn-primary {
-        @apply border border-[#2160f5] bg-[#2160f5] text-white shadow-xs hover:-translate-y-0.5 hover:border-[#1b52d4] hover:bg-[#1b52d4] hover:shadow-md;
+        @apply border-brand bg-brand bg-linear-to-br from-brand to-indigo-600 text-white shadow-sm shadow-brand/25 hover:enabled:-translate-y-0.5 hover:border-brand-dark hover:from-brand-dark hover:to-indigo-700 hover:shadow-lg hover:shadow-brand/30;
+    }
+
+    a.btn-primary:hover {
+        translate: 0 -2px;
     }
 
     .btn-secondary {
-        @apply border border-sky-200 bg-sky-50 text-navy-900 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-100;
+        @apply border-sky-200 bg-sky-50 text-navy-900 hover:border-sky-300 hover:bg-sky-100;
+    }
+
+    .btn-success {
+        @apply border-emerald-700 bg-emerald-700 text-white hover:border-emerald-800 hover:bg-emerald-800;
     }
 
     .btn-danger {
-        @apply border border-red-200 bg-red-50 text-red-700 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-100;
+        @apply border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100;
+    }
+
+    .btn-danger-solid {
+        @apply border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700;
     }
 
     .btn:active,
     .btn-primary:active,
     .btn-secondary:active,
-    .btn-danger:active {
+    .btn-success:active,
+    .btn-danger:active,
+    .btn-danger-solid:active {
         translate: 0 0;
         scale: 0.96;
         transition-duration: 80ms;
     }
 
     .btn-primary::after,
-    .btn-secondary::after {
+    .btn-secondary::after,
+    .btn-success::after {
         content: '';
         position: absolute;
         left: var(--rx, 50%);
@@ -113,20 +149,17 @@
         pointer-events: none;
     }
 
-    .btn-primary.is-rippling::after,
-    .btn-secondary.is-rippling::after {
+    .is-rippling::after {
         animation: ink 560ms ease-out;
     }
 
-    /* Submit in progress: spinner replaces the idle state and blocks double submits. */
-    .btn-primary[aria-busy='true'],
-    .btn-secondary[aria-busy='true'] {
+    /* Submit in progress: spinner only on action buttons, never sidebar nav or text links. */
+    :is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-danger-solid)[aria-busy='true'] {
         pointer-events: none;
         opacity: 0.85;
     }
 
-    .btn-primary[aria-busy='true']::before,
-    .btn-secondary[aria-busy='true']::before {
+    :is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-danger-solid)[aria-busy='true']::before {
         content: '';
         width: 1rem;
         height: 1rem;
@@ -137,7 +170,7 @@
     }
 
     .card {
-        @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm;
+        @apply rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card;
     }
 
     /* Clickable-feeling card: rises on hover, settles on press. */
@@ -164,7 +197,7 @@
     }
 
     .form-input {
-        @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-100;
+        @apply block w-full rounded-xl border border-slate-300 bg-white min-h-11 px-4 py-2.5 text-base text-slate-800 sm:text-sm placeholder:text-slate-400 transition focus:border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-100;
     }
 
     .form-input-error {
@@ -212,15 +245,395 @@
         animation: slot-fill 900ms var(--ease-out-expo) 500ms backwards;
     }
 
-    /* Feature rows: hairline list that nudges on hover instead of repeating cards. */
-    .feature-row {
-        transition: padding-left 260ms var(--ease-out-expo), background-color 260ms;
+
+    /* Soft glow and dot grid behind the landing hero and auth cards. */
+    .hero-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+            radial-gradient(60% 55% at 12% 0%, rgb(56 189 248 / 0.16), transparent 70%),
+            radial-gradient(50% 50% at 95% 10%, rgb(33 96 245 / 0.13), transparent 70%),
+            radial-gradient(rgb(15 31 61 / 0.09) 1px, transparent 1px) 0 0 / 22px 22px;
+        mask-image: linear-gradient(to bottom, black 40%, transparent);
     }
 
-    @media (hover: hover) {
-        .feature-row:hover {
-            padding-left: 1rem;
-            background-color: var(--color-sky-50);
+    /* Selectable pill; state comes from aria-pressed. */
+    .chip {
+        @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-navy-50 hover:text-navy-900;
+    }
+
+    .chip[aria-pressed='true'] {
+        @apply border-brand bg-brand text-white;
+    }
+
+    /* Segmented tabs; the active item carries aria-selected or aria-current. */
+    .segmented {
+        @apply flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-100 p-1;
+    }
+
+    .segmented-item {
+        @apply inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap text-slate-600 transition hover:text-navy-900 max-sm:basis-[calc(50%-0.25rem)];
+    }
+
+    .segmented-item[aria-selected='true'],
+    .segmented-item[aria-current='page'] {
+        @apply bg-white text-navy-900 shadow-sm;
+    }
+
+    .count-pill {
+        @apply rounded-md bg-slate-200/80 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700 tabular-nums;
+    }
+
+    :is([aria-selected='true'], [aria-current='page']) > .count-pill {
+        @apply bg-brand text-white;
+    }
+
+    .back-link {
+        @apply mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline;
+    }
+
+    .empty-state {
+        @apply rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-600;
+    }
+
+    .empty-state p {
+        text-align: center;
+    }
+
+    .btn-ghost {
+        @apply inline-flex min-h-10 items-center justify-center rounded-xl border border-white/20 bg-white/5 text-sm font-semibold text-white transition hover:bg-white/15;
+    }
+
+    /* ---------- Marketing surfaces ---------- */
+
+    .hero-dark {
+        background: var(--color-ink);
+        color: var(--color-slate-300);
+    }
+
+    .hero-aurora {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+            radial-gradient(45% 55% at 15% 10%, rgb(33 96 245 / 0.45), transparent 70%),
+            radial-gradient(40% 50% at 85% 0%, rgb(99 102 241 / 0.35), transparent 70%),
+            radial-gradient(50% 45% at 60% 100%, rgb(56 189 248 / 0.22), transparent 70%),
+            radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px) 0 0 / 24px 24px;
+    }
+
+    /* The white cards inside the dark hero keep the normal text colour. */
+    .hero-dark .card,
+    .hero-dark .bg-white {
+        color: var(--color-slate-800);
+    }
+
+    .text-gradient {
+        background: linear-gradient(100deg, var(--color-sky-300), var(--color-indigo-300));
+        background-clip: text;
+        color: transparent;
+    }
+
+    .step-number {
+        @apply flex size-11 items-center justify-center rounded-2xl bg-linear-to-br from-brand to-indigo-600 font-display text-lg font-extrabold text-white shadow-lg shadow-brand/30;
+    }
+
+    /* Colour covers for posts without a poster. */
+    .cover-0 {
+        background: linear-gradient(135deg, #2160f5, #6d28d9);
+    }
+
+    .cover-1 {
+        background: linear-gradient(135deg, #0f766e, #0369a1);
+    }
+
+    .cover-2 {
+        background: linear-gradient(135deg, #be185d, #7c3aed);
+    }
+
+    .cover-3 {
+        background: linear-gradient(135deg, #c2410c, #be123c);
+    }
+
+    /* ---------- App shell ---------- */
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        width: 264px;
+        color: #fff;
+        background: radial-gradient(120% 40% at 0% 0%, rgb(33 96 245 / 0.18), transparent 70%), var(--color-ink);
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        min-height: 76px;
+        padding: 0 22px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        overflow-y: auto;
+        padding: 8px 14px;
+    }
+
+    .sidebar-nav .nav-link {
+        @apply relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white;
+    }
+
+    .sidebar-nav .nav-link.active {
+        @apply bg-linear-to-r from-brand to-indigo-600 font-semibold text-white shadow-lg shadow-brand/30;
+    }
+
+    .sidebar-nav .create-link {
+        @apply mb-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white text-sm font-bold text-navy-900 transition hover:bg-sky-100 active:scale-[0.97];
+    }
+
+    .nav-icon {
+        display: block;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    .notification-badge {
+        @apply ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white;
+    }
+
+    .profile-block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-top: 1px solid rgb(255 255 255 / 0.08);
+    }
+
+    .profile {
+        @apply flex min-w-0 items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/8;
+    }
+
+    .profile.active {
+        @apply bg-white/10 ring-1 ring-sky-400/40;
+    }
+
+    .profile-avatar {
+        @apply grid size-9 shrink-0 place-items-center rounded-full bg-emerald-700 object-cover text-xs font-bold text-white;
+    }
+
+    .logout-link {
+        @apply flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold text-slate-400 transition-colors hover:bg-red-500/15 hover:text-red-300;
+    }
+
+    .main-content {
+        min-height: 100vh;
+        margin-left: 264px;
+    }
+
+    .page-header {
+        /* Keeps header text on the same left edge as the centred page body. */
+        padding: 28px max(32px, calc((100% - 1120px) / 2 + 32px)) 24px;
+        background:
+            radial-gradient(50% 140% at 100% 0%, rgb(99 102 241 / 0.12), transparent 70%),
+            radial-gradient(45% 130% at 0% 0%, rgb(56 189 248 / 0.12), transparent 70%),
+            #fff;
+        border-bottom: 1px solid var(--color-slate-200);
+    }
+
+    .page-header h1 {
+        @apply text-2xl leading-tight font-bold text-navy-900 sm:text-[1.75rem];
+    }
+
+    .page-header p {
+        @apply mt-1.5 text-sm text-slate-600;
+    }
+
+    .page-body {
+        width: 100%;
+        max-width: 1120px;
+        margin-inline: auto;
+        padding: 32px;
+    }
+
+    .form-card {
+        @apply mb-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6;
+    }
+
+    .field-label {
+        @apply mb-2 block text-sm font-semibold text-navy-900;
+    }
+
+    .required {
+        color: var(--color-red-600);
+    }
+
+    .form-control {
+        @apply block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-sky-400 focus:ring-4 focus:ring-sky-100 sm:text-sm;
+    }
+
+    textarea.form-control {
+        min-height: 108px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .field-group {
+        margin-bottom: 19px;
+    }
+
+    .field-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .upload-box {
+        @apply relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center text-slate-700 transition hover:border-brand hover:bg-navy-50 focus-within:border-brand focus-within:ring-4 focus-within:ring-sky-100;
+    }
+
+    .upload-icon {
+        @apply grid size-12 place-items-center rounded-2xl bg-navy-100 text-brand;
+    }
+
+    .upload-main {
+        @apply max-w-full text-sm font-semibold break-all text-navy-900;
+    }
+
+    .upload-help {
+        @apply text-xs text-slate-500;
+    }
+
+    /* Covers the dropzone invisibly so native validation bubbles anchor cleanly and drag-and-drop works. */
+    .file-input {
+        @apply absolute inset-0 size-full cursor-pointer opacity-0;
+    }
+
+    .error-text {
+        @apply mt-2 text-xs font-medium text-red-600;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-bottom: 20px;
+    }
+
+    /* Phones and tablets: slim top bar, navigation moves to a bottom tab bar. */
+    @media (max-width: 1023px) {
+        .sidebar {
+            position: sticky;
+            inset: 0 0 auto 0;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .brand {
+            min-height: 60px;
+            padding: 0 16px;
+        }
+
+        .sidebar-nav {
+            position: fixed;
+            inset: auto 0 0 0;
+            flex-direction: row;
+            gap: 2px;
+            overflow: visible;
+            padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+            background: var(--color-ink);
+            border-top: 1px solid rgb(255 255 255 / 0.08);
+        }
+
+        .sidebar-nav > * {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .sidebar-nav .nav-link,
+        .sidebar-nav .create-link {
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            width: 100%;
+            min-height: 54px;
+            margin: 0;
+            padding: 4px 2px;
+            font-size: 10px;
+            line-height: 1.2;
+            text-align: center;
+            box-shadow: none;
+        }
+
+        .sidebar-nav .create-link {
+            order: 3;
+        }
+
+        .sidebar-nav > :nth-child(n + 4) {
+            order: 4;
+        }
+
+        .sidebar-nav .nav-link > span:not(.notification-badge) {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-extra {
+            display: none;
+        }
+
+        .sidebar-nav .notification-badge {
+            position: absolute;
+            top: 2px;
+            left: calc(50% + 4px);
+            height: 16px;
+            min-width: 16px;
+            font-size: 10px;
+        }
+
+        .profile-block {
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+            padding: 0 12px 0 0;
+            border: 0;
+        }
+
+        .profile {
+            padding: 4px;
+        }
+
+        .profile-text,
+        .logout-text {
+            @apply sr-only;
+        }
+
+        .logout-link {
+            width: 40px;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding-bottom: calc(76px + env(safe-area-inset-bottom));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .page-header {
+            padding: 20px 16px;
+        }
+
+        .page-body {
+            padding: 20px 14px;
         }
     }
 }
@@ -271,17 +684,31 @@
     }
 }
 
+/* Native cross-page fade and on-scroll reveal; browsers without support simply skip them. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    @supports (animation-timeline: view()) {
+        .scroll-reveal {
+            animation: reveal-in linear backwards;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+    }
+}
+
 /* Reduced motion: drop movement, keep state and feedback legible. */
 @media (prefers-reduced-motion: reduce) {
     .btn-primary,
     .btn-secondary,
-    .card-interactive,
-    .feature-row {
+    .card-interactive {
         transition-property: background-color, border-color, box-shadow;
     }
 
-    .btn-primary:hover,
-    .btn-secondary:hover,
+    a.btn-primary:hover,
+    .btn-primary:hover:enabled,
     .card-interactive:hover {
         translate: 0 0;
     }
@@ -292,8 +719,7 @@
         scale: 1;
     }
 
-    .btn-primary.is-rippling::after,
-    .btn-secondary.is-rippling::after,
+    .is-rippling::after,
     .slot-pop,
     .slot-fill {
         animation: none;
@@ -309,8 +735,7 @@
         background-image: none;
     }
 
-    .btn-primary[aria-busy='true']::before,
-    .btn-secondary[aria-busy='true']::before {
+    :is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-danger-solid)[aria-busy='true']::before {
         animation-duration: 1.6s;
     }
 }

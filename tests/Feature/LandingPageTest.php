@@ -7,13 +7,13 @@ beforeEach(function () {
 test('landing page displays hero, one-page login and register tabs, features and about sections for guests', function () {
     $this->get(route('landing'))
         ->assertOk()
-        ->assertSee('Find Your Perfect Teammates')
-        ->assertSee('Get Started')
-        ->assertSee('Explore Opportunities')
+        ->assertSee('Temukan Rekan Tim Terbaikmu')
+        ->assertSee('Mulai Sekarang')
+        ->assertSee('Jelajahi Peluang')
         ->assertSee('Masuk ke Akunmu')
         ->assertSee('Buat Akun Mahasiswa')
-        ->assertSee(['Find Teammates', 'Join Competitions', 'Build Your Team', 'Connect with Students'])
-        ->assertSee('About TeamMate');
+        ->assertSee(['Cari Rekan Tim', 'Ikuti Kompetisi', 'Bangun Timmu', 'Perluas Koneksi'])
+        ->assertSee('Tentang TeamMate');
 });
 
 test('landing page links to the register and login routes', function () {

@@ -37,20 +37,34 @@ class EmailVerificationController extends Controller
     public function verify(Request $request, int $id, string $hash): RedirectResponse
     {
         if (! $request->hasValidSignature() && ! $request->hasValidSignature(false)) {
-            abort(403, 'Link verifikasi tidak valid atau sudah kedaluwarsa.');
+            abort(403, 'Tautan verifikasi tidak valid atau sudah kedaluwarsa.');
         }
 
         $account = Account::findOrFail($id);
 
         if (! hash_equals(sha1($account->getEmailForVerification()), $hash)) {
-            abort(403, 'Link verifikasi tidak valid.');
+            abort(403, 'Tautan verifikasi tidak valid.');
+        }
+
+        if ($account->isAdmin()) {
+            abort(403, 'Akun Admin tidak menggunakan tautan verifikasi email.');
         }
 
         if (! $account->isApprovedByAdmin()) {
             abort(403, 'Akun kamu belum disetujui oleh Admin.');
         }
 
-        if (! $account->hasVerifiedEmail() && $account->markEmailAsVerified()) {
+        $wasUnverified = ! $account->hasVerifiedEmail();
+
+        if (! $wasUnverified) {
+            if (Auth::id() === $account->getKey()) {
+                return to_route('home');
+            }
+
+            return to_route('login')->with('info', 'Email akun ini sudah diverifikasi sebelumnya. Silakan login.');
+        }
+
+        if ($account->markEmailAsVerified()) {
             event(new Verified($account));
         }
 
@@ -70,7 +84,7 @@ class EmailVerificationController extends Controller
         $account = $request->user();
 
         if (! $account->isApprovedByAdmin()) {
-            return back()->with('info', 'Link verifikasi hanya dapat dikirim setelah Admin menyetujui data diri dan KTM kamu.');
+            return back()->with('info', 'Tautan verifikasi hanya dapat dikirim setelah Admin menyetujui data diri dan KTM kamu.');
         }
 
         if ($account->hasVerifiedEmail()) {
@@ -86,9 +100,9 @@ class EmailVerificationController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return back()->with('error', 'Link verifikasi gagal dikirim: '.$exception->getMessage());
+            return back()->with('error', 'Tautan verifikasi gagal dikirim: '.$exception->getMessage());
         }
 
-        return back()->with('success', 'Link verifikasi baru sudah dikirim. Periksa inbox atau folder spam kamu.');
+        return back()->with('success', 'Tautan verifikasi baru sudah dikirim. Periksa inbox atau folder spam kamu.');
     }
 }

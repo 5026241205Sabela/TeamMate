@@ -2,4 +2,6 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('posts:delete-completed')->everyMinute();
+Schedule::command('posts:delete-completed')
+    ->everyMinute()
+    ->withoutOverlapping();

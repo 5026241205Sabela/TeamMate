@@ -34,10 +34,7 @@ class ProfileController extends Controller
         $viewer = $request->user();
         $isOwnProfile = (int) $viewer->account_id === (int) $account->account_id;
 
-        abort_unless(
-            $isOwnProfile || $viewer->isAdmin() || ($account->isApprovedByAdmin() && ! $account->isAdmin()),
-            404
-        );
+        abort_unless($this->canViewProfile($viewer, $account), 404);
 
         return $this->renderProfile($account, isOwnProfile: $isOwnProfile);
     }
@@ -160,8 +157,13 @@ class ProfileController extends Controller
     /**
      * Stream an account's profile photo from local or shared database storage.
      */
-    public function photo(Account $account): BinaryFileResponse|Response
+    public function photo(Request $request, Account $account): BinaryFileResponse|Response
     {
+        /** @var Account $viewer */
+        $viewer = $request->user();
+
+        abort_unless($this->canViewProfile($viewer, $account), 404);
+
         $response = StoredFile::toResponse($account->profile_photo, ['public', 'local'], [
             'Cache-Control' => 'public, max-age=3600',
         ]);
@@ -169,6 +171,16 @@ class ProfileController extends Controller
         abort_unless($response !== null, 404);
 
         return $response;
+    }
+
+    /**
+     * Determine whether the authenticated viewer may access the target profile and its photo.
+     */
+    private function canViewProfile(Account $viewer, Account $target): bool
+    {
+        return (int) $viewer->account_id === (int) $target->account_id
+            || $viewer->isAdmin()
+            || ($target->isApprovedByAdmin() && ! $target->isAdmin());
     }
 
     /**

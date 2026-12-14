@@ -64,17 +64,37 @@ test('verified student can view another student profile with active posts while 
         ->assertDontSee('Simpan Foto');
 });
 
-test('students cannot view pending, rejected, or admin profiles', function () {
+test('students cannot view pending, rejected, or admin profiles or stream their profile photos', function () {
     $viewer = makeAccount(['email' => 'viewer@student.test', 'nim' => '5026242001']);
-    $pending = makeAccount(['email' => 'pending@student.test', 'nim' => '5026242002', 'verification_status' => 'pending'], verified: false);
-    $admin = makeAccount(['email' => 'admin@teammate.test', 'nim' => '0000000001', 'role' => 'admin']);
+    $pendingPhoto = UploadedFile::fake()->image('pending.jpg', 200, 200)->store('avatars', 'public');
+    $adminPhoto = UploadedFile::fake()->image('admin.jpg', 200, 200)->store('avatars', 'public');
+    $pending = makeAccount([
+        'email' => 'pending@student.test',
+        'nim' => '5026242002',
+        'verification_status' => 'pending',
+        'profile_photo' => $pendingPhoto,
+    ], verified: false);
+    $admin = makeAccount([
+        'email' => 'admin@teammate.test',
+        'nim' => '0000000001',
+        'role' => 'admin',
+        'profile_photo' => $adminPhoto,
+    ]);
 
     $this->actingAs($viewer)
         ->get(route('profiles.show', $pending->account_id))
         ->assertNotFound();
 
     $this->actingAs($viewer)
+        ->get(route('profiles.photo', $pending->account_id))
+        ->assertNotFound();
+
+    $this->actingAs($viewer)
         ->get(route('profiles.show', $admin->account_id))
+        ->assertNotFound();
+
+    $this->actingAs($viewer)
+        ->get(route('profiles.photo', $admin->account_id))
         ->assertNotFound();
 });
 
@@ -97,7 +117,8 @@ test('student can upload, stream, replace, and delete their profile photo', func
     $this->actingAs($student)
         ->get(route('profiles.photo', $student->account_id))
         ->assertOk()
-        ->assertHeader('Content-Type', 'image/jpeg');
+        ->assertHeader('Content-Type', 'image/jpeg')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
 
     $this->actingAs($student)
         ->get(route('profile.show'))

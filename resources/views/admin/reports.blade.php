@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Report List | TeamMate Admin')
+@section('title', 'Laporan Masuk | Admin TeamMate')
 
 @section('content')
     <header class="page-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1>Report List &amp; Moderasi Postingan</h1>
+            <h1>Laporan &amp; Moderasi Postingan</h1>
             <p>Tinjau laporan pelanggaran dari pengguna, hapus postingan bermasalah beserta notifikasi pemilik, atau pertahankan postingan.</p>
         </div>
 
@@ -21,23 +21,23 @@
 
         {{-- Queue Tabs --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <nav aria-label="Filter status laporan" class="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100 p-1.5">
+            <nav aria-label="Filter status laporan" class="segmented sm:inline-flex">
                 <a
                     href="{{ route('admin.reports.index', ['tab' => 'pending']) }}"
-                    class="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition {{ $tab === 'pending' ? 'bg-white text-navy-900 shadow-2xs' : 'text-slate-600 hover:text-navy-900' }}"
+                    class="segmented-item" @if ($tab === 'pending') aria-current="page" @endif
                 >
-                    <span>Pending Reports</span>
-                    <span class="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums {{ $tab === 'pending' ? 'bg-[#2160f5] text-white' : 'bg-slate-200/80 text-slate-700' }}">
+                    <span>Menunggu</span>
+                    <span class="count-pill">
                         {{ $pendingPostsCount }}
                     </span>
                 </a>
 
                 <a
                     href="{{ route('admin.reports.index', ['tab' => 'history']) }}"
-                    class="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition {{ $tab === 'history' ? 'bg-white text-navy-900 shadow-2xs' : 'text-slate-600 hover:text-navy-900' }}"
+                    class="segmented-item" @if ($tab === 'history') aria-current="page" @endif
                 >
-                    <span>Kept / Dismissed History</span>
-                    <span class="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums {{ $tab === 'history' ? 'bg-[#2160f5] text-white' : 'bg-slate-200/80 text-slate-700' }}">
+                    <span>Riwayat Dipertahankan</span>
+                    <span class="count-pill">
                         {{ $dismissedReportsCount }}
                     </span>
                 </a>
@@ -51,7 +51,7 @@
                         $posterUrl = $post->posterUrl();
                     @endphp
 
-                    <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <article class="card overflow-hidden p-0">
                         <div class="grid lg:grid-cols-[16rem_1fr] lg:divide-x lg:divide-slate-200">
                             <div class="flex flex-col justify-between bg-slate-50/70 p-5">
                                 @if ($posterUrl)
@@ -67,7 +67,7 @@
                                             <circle cx="8.5" cy="9.5" r="1.5" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
                                         </svg>
-                                        <span class="text-[11px] font-semibold tracking-wide uppercase">No Poster</span>
+                                        <span class="text-[11px] font-semibold tracking-wide uppercase">Tanpa Poster</span>
                                     </div>
                                 @endif
 
@@ -83,7 +83,7 @@
                                     <div class="flex flex-wrap items-start justify-between gap-3">
                                         <div>
                                             <span class="rounded-md bg-navy-900 px-2.5 py-1 text-[11px] font-semibold text-white">
-                                                {{ $post->category?->category_name ?? 'Uncategorized' }}
+                                                {{ $post->category?->category_name ?? 'Tanpa Kategori' }}
                                             </span>
                                             <h2 class="mt-2 text-lg font-bold text-navy-900">{{ $post->title }}</h2>
                                         </div>
@@ -102,9 +102,9 @@
                                         @foreach ($post->reports as $report)
                                             <div class="rounded-xl border border-red-100 bg-red-50/50 p-3 text-xs">
                                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                                    <span class="font-bold text-red-900">{{ $report->reason }}</span>
+                                                    <span class="font-bold text-red-900">{{ \App\Models\Report::REASONS[$report->reason] ?? $report->reason }}</span>
                                                     <span class="font-mono text-slate-500 tabular-nums">
-                                                        {{ $report->report_date ? $report->report_date->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
+                                                        {{ $report->report_date ? $report->report_date->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB' : '-' }}
                                                     </span>
                                                 </div>
                                                 <p class="mt-1 text-slate-700">{{ $report->description ?: '-' }}</p>
@@ -118,7 +118,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="btn-secondary text-xs">
-                                            Keep Post / Dismiss Report
+                                            Pertahankan Postingan
                                         </button>
                                     </form>
 
@@ -131,9 +131,9 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
-                                            class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-red-700"
+                                            class="btn-danger-solid text-xs"
                                         >
-                                            Remove Post
+                                            Hapus Postingan
                                         </button>
                                     </form>
                                 </div>
@@ -141,7 +141,7 @@
                         </div>
                     </article>
                 @empty
-                    <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                    <div class="empty-state">
                         <p class="text-lg font-semibold text-navy-900">Tidak ada laporan postingan yang menunggu moderasi</p>
                         <p class="mt-1 text-sm text-slate-600">Semua laporan sudah ditinjau dan diputuskan.</p>
                     </div>
@@ -154,22 +154,21 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                                    Kept / Dismissed
-                                </span>
-                                <span class="text-xs font-bold text-navy-900">{{ $report->reason }}</span>
+                                    Dipertahankan</span>
+                                <span class="text-xs font-bold text-navy-900">{{ \App\Models\Report::REASONS[$report->reason] ?? $report->reason }}</span>
                             </div>
                             <p class="mt-2 text-sm font-semibold text-navy-900">
-                                Post: {{ $report->post?->title ?? 'Postingan telah dihapus' }}
+                                Postingan: {{ $report->post?->title ?? 'Postingan telah dihapus' }}
                             </p>
                             <p class="mt-1 text-xs text-slate-600">{{ $report->description ?: '-' }}</p>
                         </div>
 
                         <span class="font-mono text-xs text-slate-500 tabular-nums">
-                            {{ $report->report_date ? $report->report_date->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
+                            {{ $report->report_date ? $report->report_date->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB' : '-' }}
                         </span>
                     </div>
                 @empty
-                    <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                    <div class="empty-state">
                         <p class="text-lg font-semibold text-navy-900">Belum ada riwayat laporan yang dipertahankan</p>
                     </div>
                 @endforelse

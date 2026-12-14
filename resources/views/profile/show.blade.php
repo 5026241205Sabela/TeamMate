@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($isOwnProfile ? 'Profile' : $account->full_name).' | TeamMate')
+@section('title', ($isOwnProfile ? 'Profil' : $account->full_name).' | TeamMate')
 
 @section('content')
     @php
@@ -12,15 +12,15 @@
     <header class="page-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             @unless ($isOwnProfile)
-                <a href="{{ $backUrl }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2160f5] hover:underline">
+                <a href="{{ $backUrl }}" class="back-link">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
                     </svg>
-                    <span>Kembali ke Home</span>
+                    <span>Kembali ke Beranda</span>
                 </a>
             @endunless
-            <h1 class="{{ $isOwnProfile ? '' : 'mt-1.5' }}">
-                {{ $isOwnProfile ? 'Student Profile' : 'Profil Mahasiswa' }}
+            <h1>
+                {{ $isOwnProfile ? 'Profil Saya' : 'Profil Mahasiswa' }}
             </h1>
             <p>
                 {{ $isOwnProfile
@@ -29,8 +29,8 @@
             </p>
         </div>
 
-        <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-900">
-            <span class="size-2 rounded-full bg-emerald-600"></span>
+        <span class="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
+            <span class="size-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
             Akun Aktif &amp; Terverifikasi
         </span>
     </header>
@@ -46,25 +46,20 @@
 
         {{-- Profile Hero Card --}}
         <section class="card overflow-hidden p-0">
-            <div
-                class="pb-8 sm:pb-10"
-                style="
-                    padding-top: 2.5rem;
-                    padding-inline: clamp(2rem, 5vw, 4rem);
-                    padding-bottom: 2.5rem;
-                "
-            >
+            <div class="h-28 bg-linear-to-r from-ink via-navy-700 to-brand sm:h-36" aria-hidden="true"></div>
+
+            <div class="px-5 pb-6 sm:px-8 sm:pb-8">
                 {{-- Avatar + Name + Stats Row --}}
-                <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
-                        <div class="relative ml-4 sm:ml-6 w-fit">
+                <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                    <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+                        <div class="relative -mt-12 w-fit shrink-0 sm:-mt-14">
                             <button
                                 type="button"
                                 id="profile-avatar-trigger"
                                 data-photo-url="{{ $photoUrl ?? '' }}"
                                 @disabled(! $hasPhoto)
                                 aria-label="Lihat foto profil {{ $account->full_name }}"
-                                class="block rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200 transition {{ $hasPhoto ? 'cursor-pointer hover:ring-2 hover:ring-[#2160f5]' : 'cursor-default' }}"
+                                class="block rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200 transition {{ $hasPhoto ? 'cursor-pointer hover:ring-2 hover:ring-brand' : 'cursor-default' }}"
                             >
                                 <span id="profile-avatar-frame" class="block overflow-hidden rounded-full">
                                     <x-avatar :account="$account" size="profile" />
@@ -72,7 +67,7 @@
                             </button>
                         </div>
 
-                        <div class="pb-1">
+                        <div class="min-w-0 pb-1">
                             <h2 class="text-xl font-bold text-navy-900 sm:text-2xl">{{ $account->full_name }}</h2>
                             <p class="mt-0.5 flex items-center gap-1.5 text-sm text-slate-600">
                                 <svg class="size-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -84,7 +79,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-7 border-t border-slate-100 pt-5 sm:border-0 sm:pt-0">
+                    <div class="flex shrink-0 items-center gap-6 md:mt-5 rounded-2xl border border-slate-200 bg-page px-5 py-3">
                         <div>
                             <p class="font-mono text-xl font-bold text-navy-900 tabular-nums">{{ $activePostsCount }}</p>
                             <p class="text-xs font-medium text-slate-500">Lowongan Aktif</p>
@@ -127,7 +122,7 @@
                                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
                                         </svg>
-                                        <span>{{ $hasPhoto ? 'Ganti Foto' : 'Upload Foto' }}</span>
+                                        <span>{{ $hasPhoto ? 'Ganti Foto' : 'Unggah Foto' }}</span>
                                     </label>
 
                                     <button
@@ -144,7 +139,7 @@
                                     <form method="POST" action="{{ route('profile.photo.destroy') }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-danger bg-white text-xs">
+                                        <button type="submit" class="btn-danger text-xs">
                                             Hapus Foto
                                         </button>
                                     </form>
@@ -155,39 +150,32 @@
                 @endif
 
                 {{-- Verified Academic & Contact Details --}}
-                <dl
-                    class="mt-8 grid border-t border-slate-100 pt-8 text-sm"
-                    style="
-                        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-                        column-gap: 2.5rem;
-                        row-gap: 2rem;
-                    "
-                >
+                <dl class="mt-8 grid gap-x-8 gap-y-6 border-t border-slate-100 pt-8 text-sm sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Email Address</dt>
+                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Alamat Email</dt>
                         <dd class="mt-1 font-semibold text-navy-900 break-all">
-                            <a href="mailto:{{ $account->email }}" class="hover:text-[#2160f5] hover:underline">
+                            <a href="mailto:{{ $account->email }}" class="hover:text-brand hover:underline">
                                 {{ $account->email }}
                             </a>
                         </dd>
                     </div>
 
                     <div>
-                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Phone Number</dt>
+                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Nomor Telepon</dt>
                         <dd class="mt-1 font-mono font-semibold text-navy-900 tabular-nums">
                             {{ $account->phone_number ?: '-' }}
                         </dd>
                     </div>
 
                     <div>
-                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Universitas</dt>
+                        <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Perguruan Tinggi</dt>
                         <dd class="mt-1 font-semibold text-navy-900">
                             {{ $account->university ?: '-' }}
                         </dd>
                     </div>
 
                     {{-- LinkedIn Profile --}}
-                    <div>
+                    <div @class(['sm:col-span-2' => $isOwnProfile])>
                         <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                             LinkedIn
                         </dt>
@@ -265,9 +253,9 @@
                         </div>
 
                         <div>
-                            <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Email Verified At</dt>
+                            <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Email Diverifikasi</dt>
                             <dd class="mt-1 font-mono font-semibold text-navy-900 tabular-nums">
-                                {{ $account->email_verified_at ? $account->email_verified_at->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
+                                {{ $account->email_verified_at ? $account->email_verified_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB' : '-' }}
                             </dd>
                         </div>
                     @endif
@@ -290,20 +278,20 @@
                 </div>
 
                 @if ($isOwnProfile)
-                    <a href="{{ route('posts.index') }}" class="text-xs font-semibold text-[#2160f5] hover:underline">
-                        Kelola di My Posts &rarr;
+                    <a href="{{ route('posts.index') }}" class="text-xs font-semibold text-brand hover:underline">
+                        Kelola di Postingan Saya &rarr;
                     </a>
                 @endif
             </div>
 
             @if ($posts->isEmpty())
-                <div class="card p-8 text-center">
+                <div class="empty-state">
                     <p class="text-sm font-semibold text-navy-900">
                         {{ $isOwnProfile ? 'Kamu belum membuat postingan kompetisi.' : 'Belum ada postingan aktif dari mahasiswa ini.' }}
                     </p>
                     @if ($isOwnProfile)
                         <a href="{{ route('posts.create') }}" class="btn-primary mt-4 text-xs">
-                            Create Post
+                            Buat Postingan
                         </a>
                     @endif
                 </div>
@@ -312,19 +300,13 @@
                     @foreach ($posts as $post)
                         @php
                             $posterUrl = $post->posterUrl();
-                            $statusBadge = match ($post->post_status) {
-                                'active' => ['label' => 'Still Looking', 'classes' => 'bg-[#e6f9ec] text-[#139447]', 'dot' => 'bg-[#139447]'],
-                                'closed' => ['label' => 'Done Accepting', 'classes' => 'bg-amber-50 text-amber-800', 'dot' => 'bg-amber-600'],
-                                'completed' => ['label' => 'Found a TeamMate', 'classes' => 'bg-sky-50 text-sky-900', 'dot' => 'bg-[#2160f5]'],
-                                default => ['label' => ucfirst($post->post_status), 'classes' => 'bg-slate-100 text-slate-700', 'dot' => 'bg-slate-500'],
-                            };
                         @endphp
 
-                        <article class="card flex flex-row items-start gap-4 p-4">
+                        <article class="card card-interactive flex flex-row items-start gap-3 p-4">
                             @if ($posterUrl)
                                 <a
                                     href="{{ route('posts.show', $post->post_id) }}"
-                                    class="block aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-[#0b1528]"
+                                    class="block aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-ink"
                                 >
                                     <img
                                         src="{{ $posterUrl }}"
@@ -349,28 +331,25 @@
                             <div class="min-w-0 flex-1 space-y-2">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="rounded-md bg-navy-900 px-2 py-0.5 text-[11px] font-semibold text-white">
-                                        {{ $post->category?->category_name ?? 'Uncategorized' }}
+                                        {{ $post->category?->category_name ?? 'Tanpa Kategori' }}
                                     </span>
-                                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold {{ $statusBadge['classes'] }}">
-                                        <span class="size-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
-                                        {{ $statusBadge['label'] }}
-                                    </span>
+                                    <x-status-badge :status="$post->post_status" />
                                     <span class="font-mono text-[11px] font-semibold text-sky-700 tabular-nums">
                                         {{ $post->acceptedMembersCount() }}/{{ $post->neededMembers() }} slot
                                     </span>
                                 </div>
 
                                 <h3 class="line-clamp-2 text-sm font-bold text-navy-900">
-                                    <a href="{{ route('posts.show', $post->post_id) }}" class="hover:text-[#2160f5]">
+                                    <a href="{{ route('posts.show', $post->post_id) }}" class="hover:text-brand">
                                         {{ $post->title }}
                                     </a>
                                 </h3>
 
                                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                                     <span class="font-mono text-[11px] text-slate-500 tabular-nums">
-                                        {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->format('d M Y') : '-' }}
+                                        {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->translatedFormat('d M Y') : '-' }}
                                     </span>
-                                    <a href="{{ route('posts.show', $post->post_id) }}" class="text-xs font-semibold text-[#2160f5] hover:underline">
+                                    <a href="{{ route('posts.show', $post->post_id) }}" class="text-xs font-semibold text-brand hover:underline">
                                         Lihat Detail &rarr;
                                     </a>
                                 </div>
@@ -386,21 +365,21 @@
     <dialog
         id="profile-photo-lightbox"
         aria-label="Foto profil {{ $account->full_name }}"
-        class="m-auto w-full max-w-md border-0 bg-transparent p-4 outline-none backdrop:bg-[#0b1528]/85 backdrop:backdrop-blur-xs"
+        class="m-auto w-full max-w-md border-0 bg-transparent p-4 outline-none backdrop:bg-ink/85 backdrop:backdrop-blur-xs"
     >
-        <div class="relative overflow-hidden rounded-2xl bg-[#0b1528] shadow-2xl ring-1 ring-white/15">
+        <div class="relative overflow-hidden rounded-2xl bg-ink shadow-2xl ring-1 ring-white/15">
             <button
                 type="button"
                 data-close-photo-lightbox
                 aria-label="Tutup foto profil"
-                class="absolute top-3 right-3 z-10 flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#0b1528]/80 text-white ring-1 ring-white/20 backdrop-blur-xs transition hover:bg-[#0b1528]"
+                class="absolute top-3 right-3 z-10 flex size-9 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-white ring-1 ring-white/20 backdrop-blur-xs transition hover:bg-ink"
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
                 </svg>
             </button>
 
-            <div id="profile-lightbox-stage" class="flex min-h-[16rem] items-center justify-center bg-[#0b1528]">
+            <div id="profile-lightbox-stage" class="flex min-h-[16rem] items-center justify-center bg-ink">
                 @if ($photoUrl)
                     <img
                         src="{{ $photoUrl }}"
@@ -458,9 +437,12 @@
                             previewObjectUrl = null;
                         }
 
-                        if (!file) {
+                        if (!file || !file.type.startsWith('image/')) {
                             if (photoSubmit) {
                                 photoSubmit.disabled = true;
+                            }
+                            if (file && photoHint) {
+                                photoHint.textContent = 'Format file tidak didukung. Pilih gambar JPG, PNG, atau WEBP.';
                             }
                             return;
                         }
@@ -482,7 +464,7 @@
                             avatarTrigger.dataset.photoUrl = previewObjectUrl;
                             avatarTrigger.disabled = false;
                             avatarTrigger.classList.remove('cursor-default');
-                            avatarTrigger.classList.add('cursor-pointer', 'hover:ring-2', 'hover:ring-[#2160f5]');
+                            avatarTrigger.classList.add('cursor-pointer', 'hover:ring-2', 'hover:ring-brand');
                         }
 
                         if (photoHint) {

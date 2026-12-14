@@ -219,3 +219,19 @@ test('any valid email provider can register, receive verification email after ad
     'campus plus alias' => ['tim.lomba+2026@student.unri.ac.id', '26020002'],
     'outlook' => ['kandidat@outlook.com', '26020003'],
 ]);
+
+test('replaying a verification link for an already-verified student or an admin never auto-logs in a guest', function () {
+    $verifiedStudent = makeAccount(['email' => 'verified-replay@student.test', 'nim' => '26029901']);
+    $admin = makeAccount(['email' => 'admin-replay@teammate.test', 'nim' => '0000000099', 'role' => 'admin']);
+
+    $this->get(verificationUrl($verifiedStudent))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('info');
+
+    $this->assertGuest();
+
+    $this->get(verificationUrl($admin))
+        ->assertForbidden();
+
+    $this->assertGuest();
+});

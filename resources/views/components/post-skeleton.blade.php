@@ -1,5 +1,5 @@
 <div {{ $attributes->class('card flex h-full flex-col overflow-hidden p-0') }} aria-hidden="true">
-    <div class="skeleton h-40 w-full rounded-none"></div>
+    <div class="skeleton h-44 w-full rounded-none"></div>
     <div class="flex flex-1 flex-col justify-between p-5">
         <div class="space-y-2.5">
             <div class="skeleton h-5 w-3/4"></div>

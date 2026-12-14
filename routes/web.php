@@ -71,13 +71,23 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::redirect('/', '/admin/verifications');
     Route::get('/verifications', [AccountVerificationController::class, 'index'])->name('verifications.index');
-    Route::patch('/verifications/{account}/approve', [AccountVerificationController::class, 'approve'])->name('verifications.approve');
-    Route::patch('/verifications/{account}/reject', [AccountVerificationController::class, 'reject'])->name('verifications.reject');
-    Route::get('/verifications/{account}/ktm', [AccountVerificationController::class, 'ktm'])->name('verifications.ktm');
+    Route::patch('/verifications/{account}/approve', [AccountVerificationController::class, 'approve'])
+        ->whereNumber('account')
+        ->name('verifications.approve');
+    Route::patch('/verifications/{account}/reject', [AccountVerificationController::class, 'reject'])
+        ->whereNumber('account')
+        ->name('verifications.reject');
+    Route::get('/verifications/{account}/ktm', [AccountVerificationController::class, 'ktm'])
+        ->whereNumber('account')
+        ->name('verifications.ktm');
 
     Route::get('/reports', [ReportModerationController::class, 'index'])->name('reports.index');
-    Route::delete('/reports/{post}/remove-post', [ReportModerationController::class, 'removePost'])->name('reports.remove-post');
-    Route::patch('/reports/{post}/keep-post', [ReportModerationController::class, 'keepPost'])->name('reports.keep-post');
+    Route::delete('/reports/{post}/remove-post', [ReportModerationController::class, 'removePost'])
+        ->whereNumber('post')
+        ->name('reports.remove-post');
+    Route::patch('/reports/{post}/keep-post', [ReportModerationController::class, 'keepPost'])
+        ->whereNumber('post')
+        ->name('reports.keep-post');
 });
 
 Route::middleware(['auth', 'account.verified'])->group(function () {
@@ -104,6 +114,10 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
         ->whereNumber('post')
         ->name('posts.update-status');
 
+    Route::patch('/my-posts/{post}', [CompetitionPostController::class, 'update'])
+        ->whereNumber('post')
+        ->name('posts.update');
+
     Route::get('/posts/{post}', [CompetitionPostController::class, 'show'])
         ->whereNumber('post')
         ->name('posts.show');
@@ -129,16 +143,21 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
         ->name('join-requests.index');
 
     Route::patch('/join-requests/{joinRequest}/status', [JoinRequestController::class, 'updateStatus'])
+        ->whereNumber('joinRequest')
         ->name('join-requests.update-status');
 
     Route::get('/join-requests/{joinRequest}/file', [JoinRequestController::class, 'downloadFile'])
+        ->whereNumber('joinRequest')
         ->name('join-requests.file');
 
     // Reports
     Route::get('/reports/create/{post}', [ReportController::class, 'create'])
+        ->whereNumber('post')
         ->name('reports.create');
 
     Route::post('/reports/{post}', [ReportController::class, 'store'])
+        ->whereNumber('post')
+        ->middleware('throttle:10,1')
         ->name('reports.store');
 
     // Notifications & Profile
@@ -146,7 +165,7 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
         ->name('notifications.index');
 
     Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])
-    ->name('notifications.read');
+        ->name('notifications.read');
 
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');

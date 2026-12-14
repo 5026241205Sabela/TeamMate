@@ -38,7 +38,7 @@ class LoginController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'login' => 'NIM/Email atau password salah. Silakan coba lagi.',
+                'login' => 'NIM/Email atau kata sandi salah. Silakan coba lagi.',
             ]);
         }
 

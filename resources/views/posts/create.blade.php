@@ -1,23 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'Create Competition Post | TeamMate')
+@section('title', 'Buat Postingan Kompetisi | TeamMate')
 
 @section('content')
     <header class="page-header">
-        <h1>Create Competition Post</h1>
-        <p>Fill in the competition details to recruit teammates.</p>
+        <h1>Buat Postingan Kompetisi</h1>
+        <p>Isi detail kompetisi untuk merekrut rekan tim.</p>
     </header>
 
     <div class="page-body">
         <x-form.alerts class="mb-6" />
 
-        <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
+        <form class="mx-auto max-w-3xl" action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <section class="form-card">
                 <div class="field-group">
                     <label class="field-label" for="title">
-                        Competition Title <span class="required">*</span>
+                        Judul Kompetisi <span class="required">*</span>
                     </label>
                     <input
                         class="form-control"
@@ -25,7 +25,7 @@
                         id="title"
                         name="title"
                         maxlength="255"
-                        placeholder="e.g. National Business Case Competition 2026"
+                        placeholder="mis. Kompetisi Business Case Nasional 2026"
                         value="{{ old('title') }}"
                         required
                     >
@@ -34,10 +34,10 @@
 
                 <div class="field-group">
                     <label class="field-label" for="category_id">
-                        Competition Category <span class="required">*</span>
+                        Kategori Kompetisi <span class="required">*</span>
                     </label>
                     <select class="form-control" id="category_id" name="category_id" required>
-                        <option value="">Select a category...</option>
+                        <option value="">Pilih kategori...</option>
                         @foreach ($categories as $category)
                             <option
                                 value="{{ $category->category_id }}"
@@ -55,13 +55,13 @@
 
                 <div class="field-group">
                     <label class="field-label" for="description">
-                        Competition Description <span class="required">*</span>
+                        Deskripsi Kompetisi <span class="required">*</span>
                     </label>
                     <textarea
                         class="form-control"
                         id="description"
                         name="description"
-                        placeholder="Describe the competition, what you're looking for, and any important details..."
+                        placeholder="Ceritakan kompetisinya, rekan yang kamu cari, dan detail penting lainnya..."
                         required
                     >{{ old('description') }}</textarea>
                     @error('description') <div class="error-text">{{ $message }}</div> @enderror
@@ -71,7 +71,7 @@
             <section class="form-card">
                 <div class="field-group">
                     <label class="field-label" for="poster">
-                        Competition Poster <span class="required">*</span>
+                        Poster Kompetisi <span class="required">*</span>
                     </label>
 
                     <label class="upload-box" for="poster">
@@ -82,8 +82,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
                             </svg>
                         </span>
-                        <span class="upload-main" id="upload-label">Click to add competition poster image</span>
-                        <span class="upload-help">PNG, JPG, WEBP &mdash; maximum 2 MB</span>
+                        <span class="upload-main" id="upload-label">Klik untuk menambahkan gambar poster</span>
+                        <span class="upload-help">PNG, JPG, atau WEBP &mdash; maksimal 2 MB</span>
                         <input
                             class="file-input"
                             type="file"
@@ -117,11 +117,7 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Pilih cepat jumlah anggota">
                             @foreach ([1, 2, 3, 4, 5] as $preset)
-                                <button
-                                    type="button"
-                                    data-member-preset="{{ $preset }}"
-                                    class="cursor-pointer rounded-xl border px-3.5 py-2 font-mono text-xs font-bold tabular-nums transition {{ (int) old('needed_members', 3) === $preset ? 'border-[#2160f5] bg-[#2160f5] text-white' : 'border-slate-200 bg-slate-50 text-navy-900 hover:border-sky-300 hover:bg-navy-50' }}"
-                                >
+                                <button type="button" data-member-preset="{{ $preset }}" aria-pressed="{{ (int) old('needed_members', 3) === $preset ? 'true' : 'false' }}" class="chip min-h-11 tabular-nums">
                                     {{ $preset }} Orang
                                 </button>
                             @endforeach
@@ -129,7 +125,8 @@
 
                         <input
                             class="form-control shrink-0 text-center font-mono font-bold tabular-nums"
-                            style="width: 5.5rem; padding-top: 8px; padding-bottom: 8px;"
+                            style="width: 5.5rem;"
+                            aria-label="Jumlah anggota"
                             type="number"
                             id="needed_members"
                             name="needed_members"
@@ -144,7 +141,7 @@
                 </div>
 
                 <div class="field-group mb-0 border-t border-slate-100 pt-5">
-                    <label class="field-label" for="member_criteria">Team Member Criteria</label>
+                    <label class="field-label" for="member_criteria">Kriteria Anggota Tim</label>
                     <textarea
                         class="form-control"
                         id="member_criteria"
@@ -156,12 +153,12 @@
             </section>
 
             <div class="form-actions">
-                <a href="{{ route('home') }}" class="btn">Cancel</a>
+                <a href="{{ route('home') }}" class="btn">Batal</a>
                 <button type="submit" class="btn-primary">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
                     </svg>
-                    <span>Publish Post</span>
+                    <span>Terbitkan</span>
                 </button>
             </div>
         </form>
@@ -186,7 +183,7 @@
         previewSlot.innerHTML = '';
         previewMeta.textContent = '';
         previewWrap.hidden = true;
-        uploadLabel.textContent = 'Click to add competition poster image';
+        uploadLabel.textContent = 'Klik untuk menambahkan gambar poster';
     }
 
     posterInput?.addEventListener('change', function () {
@@ -209,7 +206,7 @@
             activeObjectUrl = URL.createObjectURL(file);
             const img = document.createElement('img');
             img.src = activeObjectUrl;
-            img.alt = `Preview ${file.name}`;
+            img.alt = `Pratinjau ${file.name}`;
             img.className = 'max-h-60 w-auto max-w-full rounded-lg object-contain';
             previewSlot.innerHTML = '';
             previewSlot.appendChild(img);
@@ -229,13 +226,7 @@
     const syncMemberPresets = () => {
         const current = Number(membersInput?.value || 0);
         memberPresets.forEach((btn) => {
-            const active = Number(btn.dataset.memberPreset) === current;
-            btn.classList.toggle('border-[#2160f5]', active);
-            btn.classList.toggle('bg-[#2160f5]', active);
-            btn.classList.toggle('text-white', active);
-            btn.classList.toggle('border-slate-200', !active);
-            btn.classList.toggle('bg-slate-50', !active);
-            btn.classList.toggle('text-navy-900', !active);
+            btn.setAttribute('aria-pressed', String(Number(btn.dataset.memberPreset) === current));
         });
     };
 

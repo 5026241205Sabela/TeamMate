@@ -90,6 +90,7 @@ function createTestSchema(): void
         $table->unsignedInteger('account_id');
         $table->string('request_status', 50)->default('pending');
         $table->timestamp('request_date')->useCurrent();
+        $table->unique(['account_id', 'post_id'], 'join_requests_account_post_unique');
     });
 
     Schema::create('requirement_files', function (Blueprint $table) {
@@ -115,6 +116,8 @@ function createTestSchema(): void
         $table->unsignedInteger('account_id');
         $table->text('message');
         $table->timestamp('time_created')->useCurrent();
+        $table->boolean('is_read')->default(false);
+        $table->index(['account_id', 'is_read'], 'notifications_account_read_idx');
     });
 
     Schema::create('stored_files', function (Blueprint $table) {
