@@ -81,6 +81,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 });
 
 Route::middleware(['auth', 'account.verified'])->group(function () {
+
+    // Filter Posts
     Route::get('/home', [PostController::class, 'home'])->name('home');
     Route::get('/posts/latest', [PostController::class, 'latest'])->name('posts.latest');
 
