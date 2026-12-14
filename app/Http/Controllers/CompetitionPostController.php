@@ -126,12 +126,9 @@ class CompetitionPostController extends Controller
     }
 
     /**
-     * Display the edit status page of a specific post.
+     * Display the edit page of a specific post.
      */
-/**
- * Display the edit page of a specific post.
- */
-    public function edit(int $id): View
+    public function edit(int $id): View|RedirectResponse
     {
         $account = $this->authenticatedAccount();
 
@@ -139,6 +136,13 @@ class CompetitionPostController extends Controller
             ->where('post_id', $id)
             ->where('account_id', $account->account_id)
             ->firstOrFail();
+
+        // Postingan dengan kuota penuh tidak dapat diedit.
+        if ($post->remainingSlots() <= 0) {
+            return redirect()
+                ->route('posts.index')
+                ->with('error', 'Postingan tidak dapat diedit karena kuota anggota sudah penuh.');
+        }
 
         $categories = Category::query()
             ->orderBy('category_name')
@@ -169,7 +173,9 @@ class CompetitionPostController extends Controller
 
         if ($validated['status'] === 'active' && $post->remainingSlots() <= 0) {
             return back()
-                ->withErrors(['status' => 'Kuota anggota postingan ini sudah penuh sehingga status tidak dapat dibuka kembali ke Masih Mencari.'])
+                ->withErrors([
+                    'status' => 'Kuota anggota postingan ini sudah penuh sehingga status tidak dapat dibuka kembali ke Masih Mencari.',
+                ])
                 ->withInput();
         }
 
@@ -191,10 +197,23 @@ class CompetitionPostController extends Controller
     }
 
     /**
- * Update all information of an existing competition post.
- */
+     * Update all information of an existing competition post.
+     */
     public function update(Request $request, int $id): RedirectResponse
     {
+        $account = $this->authenticatedAccount();
+
+        $post = Post::where('post_id', $id)
+            ->where('account_id', $account->account_id)
+            ->firstOrFail();
+
+        // Tolak seluruh perubahan jika kuota anggota sudah penuh.
+        if ($post->remainingSlots() <= 0) {
+            return redirect()
+                ->route('posts.index')
+                ->with('error', 'Postingan tidak dapat diedit karena kuota anggota sudah penuh.');
+        }
+
         $validated = $request->validate(
             [
                 'title' => ['required', 'string', 'max:255'],
@@ -231,24 +250,6 @@ class CompetitionPostController extends Controller
                 'status.in' => 'Status postingan tidak valid.',
             ]
         );
-
-        $account = $this->authenticatedAccount();
-
-        $post = Post::where('post_id', $id)
-            ->where('account_id', $account->account_id)
-            ->firstOrFail();
-
-        if (
-            $validated['status'] === 'active'
-            && $post->post_status !== 'active'
-            && $post->remainingSlots() <= 0
-        ) {
-            return back()
-                ->withErrors([
-                    'status' => 'Kuota anggota postingan ini sudah penuh sehingga status tidak dapat dibuka kembali ke Masih Mencari.',
-                ])
-                ->withInput();
-        }
 
         $oldPosterPath = $post->poster;
         $newPosterPath = null;
@@ -386,7 +387,7 @@ class CompetitionPostController extends Controller
         }
 
         try {
-            $post = DB::transaction(function () use ($validated, $posterPath, $account): Post {
+            DB::transaction(function () use ($validated, $posterPath, $account): Post {
                 return Post::create([
                     'account_id' => $account->account_id,
                     'category_id' => $validated['category_id'],
