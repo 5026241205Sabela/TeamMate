@@ -112,6 +112,10 @@ Route::middleware(['auth', 'account.verified'])->group(function () {
         ->whereNumber('post')
         ->name('posts.update-status');
 
+    Route::patch('/my-posts/{post}', [CompetitionPostController::class, 'update'])
+        ->whereNumber('post')
+        ->name('posts.update');
+
     Route::get('/posts/{post}', [CompetitionPostController::class, 'show'])
         ->whereNumber('post')
         ->name('posts.show');

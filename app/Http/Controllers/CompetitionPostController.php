@@ -128,6 +128,9 @@ class CompetitionPostController extends Controller
     /**
      * Display the edit status page of a specific post.
      */
+/**
+ * Display the edit page of a specific post.
+ */
     public function edit(int $id): View
     {
         $account = $this->authenticatedAccount();
@@ -137,8 +140,15 @@ class CompetitionPostController extends Controller
             ->where('account_id', $account->account_id)
             ->firstOrFail();
 
+        $categories = Category::query()
+            ->orderBy('category_name')
+            ->get();
+
+        StoredFile::preloadPaths([$post->poster]);
+
         return view('posts.edit-post-status', [
             'post' => $post,
+            'categories' => $categories,
         ]);
     }
 
@@ -178,6 +188,133 @@ class CompetitionPostController extends Controller
         return redirect()
             ->route('posts.index')
             ->with('success', 'Status berhasil diperbarui.');
+    }
+
+    /**
+ * Update all information of an existing competition post.
+ */
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate(
+            [
+                'title' => ['required', 'string', 'max:255'],
+                'category_id' => [
+                    'required',
+                    'integer',
+                    'exists:categories,category_id',
+                ],
+                'description' => ['required', 'string'],
+                'poster' => [
+                    'nullable',
+                    'image',
+                    'mimes:jpg,jpeg,png,webp',
+                    'max:2048',
+                ],
+                'needed_members' => ['required', 'integer', 'min:1', 'max:10'],
+                'member_criteria' => ['nullable', 'string'],
+                'status' => ['required', 'in:active,closed,completed'],
+            ],
+            [
+                'title.required' => 'Judul kompetisi wajib diisi.',
+                'title.max' => 'Judul kompetisi maksimal 255 karakter.',
+                'category_id.required' => 'Silakan pilih kategori kompetisi.',
+                'category_id.exists' => 'Kategori yang dipilih tidak tersedia.',
+                'description.required' => 'Deskripsi kompetisi wajib diisi.',
+                'poster.image' => 'File poster harus berupa gambar.',
+                'poster.mimes' => 'Format poster harus JPG, JPEG, PNG, atau WEBP.',
+                'poster.max' => 'Ukuran poster maksimal 2 MB.',
+                'needed_members.required' => 'Jumlah anggota yang dibutuhkan wajib diisi.',
+                'needed_members.integer' => 'Jumlah anggota harus berupa angka bulat.',
+                'needed_members.min' => 'Minimal membutuhkan 1 anggota tim.',
+                'needed_members.max' => 'Maksimal 10 anggota tim per postingan.',
+                'status.required' => 'Silakan pilih status postingan.',
+                'status.in' => 'Status postingan tidak valid.',
+            ]
+        );
+
+        $account = $this->authenticatedAccount();
+
+        $post = Post::where('post_id', $id)
+            ->where('account_id', $account->account_id)
+            ->firstOrFail();
+
+        if (
+            $validated['status'] === 'active'
+            && $post->post_status !== 'active'
+            && $post->remainingSlots() <= 0
+        ) {
+            return back()
+                ->withErrors([
+                    'status' => 'Kuota anggota postingan ini sudah penuh sehingga status tidak dapat dibuka kembali ke Masih Mencari.',
+                ])
+                ->withInput();
+        }
+
+        $oldPosterPath = $post->poster;
+        $newPosterPath = null;
+
+        // Upload poster baru jika pengguna memilih gambar pengganti.
+        if ($request->hasFile('poster')) {
+            $newPosterPath = StoredFile::storeUploaded(
+                $request->file('poster'),
+                'posters',
+                'public'
+            );
+
+            if (! $newPosterPath) {
+                return back()
+                    ->withInput($request->except('poster'))
+                    ->with('error', 'Poster gagal diunggah. Silakan coba lagi.');
+            }
+        }
+
+        try {
+            DB::transaction(function () use ($post, $validated, $newPosterPath): void {
+                $previousStatus = $post->post_status;
+
+                $post->title = $validated['title'];
+                $post->category_id = $validated['category_id'];
+                $post->description = $validated['description'];
+                $post->needed_members = (int) $validated['needed_members'];
+                $post->member_criteria = $validated['member_criteria'] ?? null;
+                $post->post_status = $validated['status'];
+
+                if ($newPosterPath) {
+                    $post->poster = $newPosterPath;
+                }
+
+                if ($validated['status'] === 'completed') {
+                    if ($previousStatus !== 'completed') {
+                        $post->status_change_time = now();
+                        $post->deletion_schedule = now()->addDays(2);
+                    }
+                } else {
+                    $post->status_change_time = null;
+                    $post->deletion_schedule = null;
+                }
+
+                $post->save();
+            });
+        } catch (Throwable $exception) {
+            if ($newPosterPath) {
+                StoredFile::deletePath($newPosterPath, ['public']);
+            }
+
+            report($exception);
+
+            return back()
+                ->withInput($request->except('poster'))
+                ->with('error', 'Postingan gagal diperbarui. Silakan coba lagi.');
+        }
+
+        // Hapus poster lama setelah poster baru berhasil disimpan.
+        if ($newPosterPath && $oldPosterPath) {
+            StoredFile::deletePath($oldPosterPath, ['public']);
+        }
+
+        return redirect()
+            ->route('posts.index')
+            ->with('success', 'Postingan berhasil diperbarui.');
     }
 
     /**

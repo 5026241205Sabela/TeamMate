@@ -107,7 +107,7 @@
                                     Lihat Detail
                                 </a>
                                 <a href="{{ route('posts.edit', $post->post_id) }}" class="btn-primary text-xs">
-                                    Ubah
+                                    Edit
                                 </a>
                             </div>
                         </div>
