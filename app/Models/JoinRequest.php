@@ -19,6 +19,7 @@ class JoinRequest extends Model
         'post_id',
         'request_date',
         'request_status',
+        'rejection_reason',
     ];
 
     /**

@@ -127,6 +127,7 @@ class JoinRequestController extends Controller
                     $existingRequest->update([
                         'request_date' => now(),
                         'request_status' => 'pending',
+                        'rejection_reason' => null,
                     ]);
 
                     $joinRequest = $existingRequest;
@@ -265,6 +266,18 @@ class JoinRequestController extends Controller
                 'required',
                 'in:accepted,declined',
             ],
+            'rejection_reason' => [
+                'required_if:request_status,declined',
+                'nullable',
+                'string',
+                'max:500',
+            ],
+        ], [
+            'rejection_reason.required_if' =>
+                'Silakan isi alasan penolakan terlebih dahulu.',
+
+            'rejection_reason.max' =>
+                'Alasan penolakan maksimal 500 karakter.',
         ]);
 
         if ($joinRequest->request_status !== 'pending') {
@@ -275,10 +288,13 @@ class JoinRequestController extends Controller
         }
 
         $status = $validated['request_status'];
+        $reason = $status === 'declined'
+        ? $validated['rejection_reason']
+        : null;
         $quotaFull = false;
         $alreadyReviewed = false;
 
-        DB::transaction(function () use ($joinRequest, $status, &$quotaFull, &$alreadyReviewed): void {
+        DB::transaction(function () use ($joinRequest, $status, $reason, &$quotaFull, &$alreadyReviewed): void {
             /** @var Post $lockedPost */
             $lockedPost = Post::query()
                 ->where('post_id', $joinRequest->post_id)
@@ -311,6 +327,7 @@ class JoinRequestController extends Controller
 
             $freshRequest->update([
                 'request_status' => $status,
+                'rejection_reason' => $reason,
             ]);
 
             if ($status === 'accepted') {
@@ -327,9 +344,15 @@ class JoinRequestController extends Controller
 
             $statusLabel = $status === 'accepted' ? 'diterima' : 'ditolak';
 
+            $message = "Permintaan bergabung kamu pada postingan \"{$lockedPost->title}\" telah {$statusLabel}.";
+
+            if ($status === 'declined' && filled($reason)) {
+                $message .= " Alasan penolakan: {$reason}";
+            }
+
             Notification::create([
                 'account_id' => $freshRequest->account_id,
-                'message' => "Permintaan bergabung kamu pada postingan \"{$lockedPost->title}\" telah {$statusLabel}.",
+                'message' => $message,
                 'time_created' => now(),
             ]);
         });

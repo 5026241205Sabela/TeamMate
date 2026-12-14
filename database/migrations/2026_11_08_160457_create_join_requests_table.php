@@ -27,6 +27,8 @@ return new class extends Migration
             $table->string('request_status', 50)
                 ->default('pending');
 
+            $table->text('rejection_reason')->nullable();
+
             // Relationship with Account
             $table->foreign('account_id', 'fk_join_requests_account')
                 ->references('account_id')
