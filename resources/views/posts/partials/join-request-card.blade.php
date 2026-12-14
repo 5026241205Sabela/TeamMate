@@ -1,3 +1,4 @@
+
 @php
     $applicant = $joinRequest->account;
     $name = $applicant->full_name ?? 'Tidak diketahui';
@@ -65,22 +66,85 @@
             </div>
 
             @if ($isPending)
-                <div class="mt-4 flex gap-2 border-t border-slate-100 pt-4 sm:justify-end">
-                    @foreach (['declined' => ['Tolak', 'btn-danger'], 'accepted' => ['Terima', 'btn-success']] as $decision => [$label, $class])
-                        @if ($decision === 'accepted' && $postRemaining <= 0)
-                            <span class="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-slate-100 px-4 text-xs font-semibold text-slate-500 sm:flex-none">Kuota Penuh</span>
-                        @else
-                            <form method="POST" action="{{ route('join-requests.update-status', $joinRequest->request_id) }}" class="flex-1 sm:flex-none">
-                                @csrf
-                                @method('PATCH')
-                                @if (isset($filteredPost) && $filteredPost)
-                                    <input type="hidden" name="post_id" value="{{ $filteredPost->post_id }}">
-                                @endif
-                                <input type="hidden" name="request_status" value="{{ $decision }}">
-                                <button type="submit" class="{{ $class }} w-full text-xs sm:min-w-28">{{ $label }}</button>
-                            </form>
-                        @endif
-                    @endforeach
+                <div class="mt-4 flex flex-wrap items-start gap-2 border-t border-slate-100 pt-4 sm:justify-end">
+
+                    {{-- Tolak Permintaan --}}
+                    <details class="flex-1 sm:flex-none"
+                        @if (old('request_status') === 'declined' && (string) old('rejection_request_id') === (string) $joinRequest->request_id) open @endif>
+
+                        <summary class="btn-danger w-full cursor-pointer list-none text-xs sm:min-w-28 [&::-webkit-details-marker]:hidden">
+                            Tolak
+                        </summary>
+
+                        <form method="POST"
+                            action="{{ route('join-requests.update-status', $joinRequest->request_id) }}"
+                            class="mt-3 space-y-2 sm:w-80">
+
+                            @csrf
+                            @method('PATCH')
+
+                            @if (isset($filteredPost) && $filteredPost)
+                                <input type="hidden" name="post_id"
+                                    value="{{ $filteredPost->post_id }}">
+                            @endif
+
+                            <input type="hidden" name="request_status"
+                                value="declined">
+
+                            <input type="hidden" name="rejection_request_id"
+                                value="{{ $joinRequest->request_id }}">
+
+                            <label for="reason-{{ $joinRequest->request_id }}"
+                                class="block text-xs font-semibold text-navy-900">
+                                Alasan Penolakan
+                            </label>
+
+                            <textarea
+                                id="reason-{{ $joinRequest->request_id }}"
+                                name="rejection_reason"
+                                rows="3"
+                                maxlength="500"
+                                required
+                                placeholder="Masukkan alasan penolakan..."
+                                class="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-navy-900 outline-none focus:border-sky-400"
+                            >{{ (string) old('rejection_request_id') === (string) $joinRequest->request_id ? old('rejection_reason') : '' }}</textarea>
+
+                            <button type="submit"
+                                class="btn-danger w-full text-xs">
+                                Konfirmasi Penolakan
+                            </button>
+
+                        </form>
+                    </details>
+
+                    {{-- Terima Permintaan --}}
+                    @if ($postRemaining <= 0)
+                        <span class="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-slate-100 px-4 text-xs font-semibold text-slate-500 sm:flex-none">
+                            Kuota Penuh
+                        </span>
+                    @else
+                        <form method="POST"
+                            action="{{ route('join-requests.update-status', $joinRequest->request_id) }}"
+                            class="flex-1 sm:flex-none">
+
+                            @csrf
+                            @method('PATCH')
+
+                            @if (isset($filteredPost) && $filteredPost)
+                                <input type="hidden" name="post_id"
+                                    value="{{ $filteredPost->post_id }}">
+                            @endif
+
+                            <input type="hidden" name="request_status"
+                                value="accepted">
+
+                            <button type="submit"
+                                class="btn-success w-full text-xs sm:min-w-28">
+                                Terima
+                            </button>
+                        </form>
+                    @endif
+
                 </div>
             @endif
         </div>
