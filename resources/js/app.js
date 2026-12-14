@@ -2,7 +2,7 @@
  * Button press ripple: the ink expands from the exact pointer position.
  */
 document.addEventListener('pointerdown', (event) => {
-    const button = event.target.closest('.btn-primary, .btn-secondary');
+    const button = event.target.closest('.btn-primary, .btn-secondary, .btn-success');
 
     if (!button || button.getAttribute('aria-busy') === 'true') {
         return;
@@ -29,7 +29,8 @@ document.addEventListener('animationend', (event) => {
 document.addEventListener('submit', (event) => {
     const form = event.target;
 
-    if (form.hasAttribute('data-feed-filter')) {
+    // A cancelled submit (e.g. a dismissed confirm()) must not leave the button busy.
+    if (event.defaultPrevented || form.hasAttribute('data-feed-filter') || form.method === 'dialog') {
         return;
     }
 
@@ -46,7 +47,10 @@ document.addEventListener('submit', (event) => {
     }
 
     form.dataset.submitting = 'true';
-    button.setAttribute('aria-busy', 'true');
+
+    if (!form.hasAttribute('data-no-loading')) {
+        button.setAttribute('aria-busy', 'true');
+    }
 });
 
 window.addEventListener('pageshow', () => {
@@ -69,10 +73,6 @@ if (authTabsContainer) {
         tabs.forEach((tab) => {
             const isSelected = tab.dataset.authTab === targetTab;
             tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-            tab.classList.toggle('bg-white', isSelected);
-            tab.classList.toggle('text-navy-900', isSelected);
-            tab.classList.toggle('shadow-sm', isSelected);
-            tab.classList.toggle('text-slate-600', !isSelected);
         });
 
         panels.forEach((panel) => {
@@ -134,7 +134,13 @@ const updateCount = () => {
         target.querySelector('[data-feed-retry]')?.addEventListener('click', () => loadFeed());
     };
 
-    async function loadFeed(params = '') {
+    let activeController = null;
+
+    async function loadFeed(params = '', shouldScroll = false) {
+        activeController?.abort();
+        activeController = new AbortController();
+        const controller = activeController;
+
         feed.setAttribute('aria-busy', 'true');
         skeleton.hidden = false;
         target.hidden = true;
@@ -144,6 +150,7 @@ const updateCount = () => {
 
         try {
             const response = await fetch(url, {
+                signal: controller.signal,
                 headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
             });
 
@@ -159,12 +166,22 @@ const updateCount = () => {
 
             target.innerHTML = await response.text();
             updateCount();
-        } catch {
+
+            if (shouldScroll) {
+                document.getElementById('active-posts-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        } catch (error) {
+            if (error?.name === 'AbortError') {
+                return;
+            }
+
             showError();
         } finally {
-            skeleton.hidden = true;
-            target.hidden = false;
-            feed.setAttribute('aria-busy', 'false');
+            if (activeController === controller) {
+                skeleton.hidden = true;
+                target.hidden = false;
+                feed.setAttribute('aria-busy', 'false');
+            }
         }
     }
 
@@ -189,7 +206,7 @@ const updateCount = () => {
 
         params.set('page', String(page));
 
-        loadFeed(params.toString());
+        loadFeed(params.toString(), true);
     });
 
     if (filterForm) {
@@ -199,10 +216,7 @@ const updateCount = () => {
         const syncPills = (activeValue) => {
             categoryPills.forEach((pill) => {
                 const isSelected = pill.dataset.categoryPill === String(activeValue ?? '');
-                pill.classList.toggle('bg-[#2160f5]', isSelected);
-                pill.classList.toggle('text-white', isSelected);
-                pill.classList.toggle('bg-slate-100', !isSelected);
-                pill.classList.toggle('text-slate-700', !isSelected);
+                pill.setAttribute('aria-pressed', String(isSelected));
             });
         };
 
@@ -233,13 +247,42 @@ const updateCount = () => {
     }
 
     if (target.children.length > 0) {
-        setTimeout(() => {
-            updateCount();
-            skeleton.hidden = true;
-            target.hidden = false;
-            feed.setAttribute('aria-busy', 'false');
-        }, 180);
+        updateCount();
+        skeleton.hidden = true;
+        target.hidden = false;
+        feed.setAttribute('aria-busy', 'false');
     } else {
         loadFeed();
     }
+}
+
+/**
+ * Show / hide password.
+ */
+document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+        const input = document.getElementById(toggle.getAttribute('aria-controls'));
+        const show = input.type === 'password';
+
+        input.type = show ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(show));
+        toggle.textContent = show ? 'Sembunyikan' : 'Lihat';
+    });
+});
+
+/**
+ * Guest navbar menu on small screens.
+ */
+const navToggle = document.querySelector('[data-nav-toggle]');
+
+if (navToggle) {
+    const menu = document.getElementById(navToggle.getAttribute('aria-controls'));
+    const setOpen = (isOpen) => {
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+        menu.classList.toggle('max-md:hidden', !isOpen);
+    };
+
+    navToggle.addEventListener('click', () => setOpen(navToggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (event) => event.target.closest('a') && setOpen(false));
+    document.addEventListener('keydown', (event) => event.key === 'Escape' && setOpen(false));
 }

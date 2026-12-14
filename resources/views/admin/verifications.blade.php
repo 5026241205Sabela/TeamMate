@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Verifikasi Pendaftaran | TeamMate Admin')
+@section('title', 'Verifikasi Pendaftaran | Admin TeamMate')
 
 @section('content')
     <header class="page-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -24,11 +24,11 @@
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 {{-- Status Queue Tabs --}}
                 <nav aria-label="Filter status verifikasi"
-                    class="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100 p-1.5">
+                    class="segmented">
                     @php
                         $tabs = [
                             ['key' => 'all', 'label' => 'Semua Pendaftar', 'count' => $totalStudents],
-                            ['key' => 'pending', 'label' => 'Menunggu Review', 'count' => $pendingCount],
+                            ['key' => 'pending', 'label' => 'Menunggu Ditinjau', 'count' => $pendingCount],
                             ['key' => 'approved', 'label' => 'Disetujui', 'count' => $approvedCount],
                             ['key' => 'rejected', 'label' => 'Ditolak', 'count' => $rejectedCount],
                         ];
@@ -39,10 +39,9 @@
                             $isActive = $statusFilter === $tab['key'];
                         @endphp
                         <a href="{{ route('admin.verifications.index', array_filter(['status' => $tab['key'], 'q' => $keyword])) }}"
-                            class="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition {{ $isActive ? 'bg-white text-navy-900 shadow-2xs' : 'text-slate-600 hover:text-navy-900' }}">
+                            class="segmented-item" @if ($isActive) aria-current="page" @endif>
                             <span>{{ $tab['label'] }}</span>
-                            <span
-                                class="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums {{ $isActive ? 'bg-[#2160f5] text-white' : 'bg-slate-200/80 text-slate-700' }}">
+                            <span class="count-pill">
                                 {{ $tab['count'] }}
                             </span>
                         </a>
@@ -51,16 +50,16 @@
 
                 {{-- Search Form --}}
                 <form method="GET" action="{{ route('admin.verifications.index') }}"
-                    class="flex flex-1 items-center gap-2 lg:max-w-md">
+                    class="flex flex-1 flex-wrap items-center gap-2 lg:max-w-md">
                     <input type="hidden" name="status" value="{{ $statusFilter }}">
                     <label for="admin-search" class="sr-only">Cari Nama, NIM, Email, atau Universitas</label>
                     <input id="admin-search" name="q" type="search" value="{{ $keyword }}"
-                        placeholder="Cari Nama, NIM, Universitas" class="form-input py-2">
-                    <button type="submit" class="btn btn-primary shrink-0 px-4 py-2 text-xs">
+                        placeholder="Cari Nama, NIM, Universitas" class="form-input min-w-40 flex-1">
+                    <button type="submit" class="btn-primary shrink-0 text-xs">
                         Cari
                     </button>
                     @if ($keyword !== '' || $statusFilter !== 'all')
-                        <a href="{{ route('admin.verifications.index') }}" class="btn shrink-0 px-3.5 py-2 text-xs">
+                        <a href="{{ route('admin.verifications.index') }}" class="btn shrink-0 text-xs">
                             Reset
                         </a>
                     @endif
@@ -77,7 +76,7 @@
                     $isPdf = str_ends_with(strtolower((string) $student->ktm), '.pdf');
                 @endphp
 
-                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <article class="card overflow-hidden p-0">
                     <div class="grid lg:grid-cols-[17.5rem_1fr] lg:divide-x lg:divide-slate-200">
                         {{-- Left Column: KTM Document Surface --}}
                         <div class="flex flex-col justify-between bg-slate-50/70 p-5">
@@ -91,8 +90,8 @@
 
                                 @if ($isPdf)
                                     <a href="{{ $ktmUrl }}" target="_blank" rel="noopener"
-                                        class="flex h-36 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center transition hover:border-[#2160f5]">
-                                        <svg class="size-8 text-[#2160f5]" fill="none" stroke="currentColor"
+                                        class="flex h-36 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center transition hover:border-brand">
+                                        <svg class="size-8 text-brand" fill="none" stroke="currentColor"
                                             stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -110,7 +109,7 @@
                             </div>
 
                             <a href="{{ $ktmUrl }}" target="_blank" rel="noopener"
-                                class="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#2160f5] transition hover:border-sky-300 hover:bg-navy-50">
+                                class="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-brand transition hover:border-sky-300 hover:bg-navy-50">
                                 <span>Periksa Dokumen KTM Penuh</span>
                                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" aria-hidden="true">
@@ -135,7 +134,7 @@
                                             <span
                                                 class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
                                                 <span class="size-1.5 rounded-full bg-amber-600"></span>
-                                                Menunggu Review Admin
+                                                Menunggu Ditinjau Admin
                                             </span>
                                         @elseif ($status === 'rejected')
                                             <span
@@ -159,7 +158,7 @@
                                         @elseif ($status === 'approved')
                                             <span
                                                 class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                                                Menunggu Klik Link Email
+                                                Menunggu Klik Tautan Email
                                             </span>
                                         @elseif ($status === 'rejected')
                                             <span
@@ -202,29 +201,39 @@
                             </div>
 
                             {{-- Decision Action Bar --}}
-                            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <form method="POST"
-                                    action="{{ route('admin.verifications.approve', $student->account_id) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="btn btn-primary gap-2 text-xs">
-                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2.2" aria-hidden="true">
+                            <div class="mt-5 flex flex-wrap items-start justify-between gap-3 pt-1">
+                                @if ($status === 'approved' && $student->hasVerifiedEmail())
+                                    <span class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 text-xs font-semibold text-emerald-800">
+                                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5" />
                                         </svg>
-                                        <span>
-                                            @if ($status === 'approved' && !$student->hasVerifiedEmail())
-                                                Kirim Ulang Email Verifikasi
-                                            @else
-                                                Valid &mdash; Setujui &amp; Kirim Email Verifikasi
-                                            @endif
-                                        </span>
-                                    </button>
-                                </form>
+                                        <span>Akun Sudah Aktif &amp; Terverifikasi</span>
+                                    </span>
+                                @else
+                                    <form method="POST"
+                                        action="{{ route('admin.verifications.approve', $student->account_id) }}"
+                                        class="w-full sm:w-auto">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn-success w-full text-xs sm:w-auto">
+                                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                stroke-width="2.2" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5" />
+                                            </svg>
+                                            <span>
+                                                @if ($status === 'approved' && !$student->hasVerifiedEmail())
+                                                    Kirim Ulang Email Verifikasi
+                                                @else
+                                                    Valid &mdash; Setujui &amp; Kirim Email Verifikasi
+                                                @endif
+                                            </span>
+                                        </button>
+                                    </form>
+                                @endif
 
-                                <details class="group">
+                                <details class="group w-full sm:w-auto">
                                     <summary
-                                        class="btn cursor-pointer list-none gap-1.5 border-red-200 bg-red-50/70 text-xs font-semibold text-red-700 hover:bg-red-100">
+                                        class="btn-danger w-full list-none text-xs [&::-webkit-details-marker]:hidden">
                                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                             stroke-width="2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -258,7 +267,7 @@
 
                                         <div class="flex justify-end">
                                             <button type="submit"
-                                                class="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700">
+                                                class="btn-danger-solid text-xs">
                                                 Kirim Email Penolakan
                                             </button>
                                         </div>
@@ -269,7 +278,7 @@
                     </div>
                 </article>
             @empty
-                <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                <div class="empty-state">
                     <p class="text-base font-bold text-navy-900">Tidak ada pendaftar pada antrean ini</p>
                 </div>
             @endforelse

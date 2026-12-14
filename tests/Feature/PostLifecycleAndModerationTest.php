@@ -49,16 +49,16 @@ test('F3: verified student can open post detail page showing author full name an
         ->assertOk()
         ->assertSee('Gemastik Software Engineering')
         ->assertSee('Rina Amelia')
-        ->assertSee('Apply')
-        ->assertSee('Report')
+        ->assertSee('Gabung')
+        ->assertSee('Laporkan')
         ->assertDontSee('Confirm Delete');
 
     $this->actingAs($owner)
         ->get(route('posts.show', $post->post_id))
         ->assertOk()
-        ->assertSee('Edit Status')
-        ->assertSee('Requests')
-        ->assertSee('Delete');
+        ->assertSee('Ubah Status')
+        ->assertSee('Permintaan')
+        ->assertSee('Hapus');
 });
 
 test('F4: creating a competition post saves the poster and redirects to the new post detail page', function () {
@@ -165,7 +165,7 @@ test('F6: marking a post as completed schedules deletion in 2 days and delete-co
     $this->actingAs($owner)
         ->patch(route('posts.update-status', $post->post_id), ['status' => 'completed'])
         ->assertRedirect(route('posts.index'))
-        ->assertSessionHas('success', 'Status successfully updated');
+        ->assertSessionHas('success', 'Status berhasil diperbarui.');
 
     $post->refresh();
     expect($post->post_status)->toBe('completed')
@@ -194,7 +194,7 @@ test('F8: non-owner student can apply with requirement file, sees PRD confirmati
     $this->actingAs($applicant)
         ->get(route('join-requests.create', $post->post_id))
         ->assertOk()
-        ->assertSee('Join Request Form')
+        ->assertSee('Formulir Bergabung')
         ->assertSee($post->title);
 
     $this->actingAs($applicant)
@@ -202,7 +202,7 @@ test('F8: non-owner student can apply with requirement file, sees PRD confirmati
             'requirement_file' => UploadedFile::fake()->create('cv_andi.pdf', 200, 'application/pdf'),
         ])
         ->assertRedirect(route('home'))
-        ->assertSessionHas('success', 'Application is successfully submitted and recorded');
+        ->assertSessionHas('success', 'Permintaan bergabung berhasil dikirim.');
 
     $joinRequest = JoinRequest::where('post_id', $post->post_id)->where('account_id', $applicant->account_id)->first();
     expect($joinRequest)->not->toBeNull()
@@ -222,7 +222,7 @@ test('F8: non-owner student can apply with requirement file, sees PRD confirmati
         ->followingRedirects()
         ->get(route('join-requests.create', $post->post_id))
         ->assertOk()
-        ->assertSee('You cannot apply to your own post.');
+        ->assertSee('Kamu tidak dapat bergabung ke postinganmu sendiri.');
 });
 
 test('F9: join requests index only lists applicants for the logged-in owner and notifies applicant on accept/decline', function () {
@@ -249,7 +249,7 @@ test('F9: join requests index only lists applicants for the logged-in owner and 
     $this->actingAs($ownerA)
         ->patch(route('join-requests.update-status', $reqA->request_id), ['request_status' => 'accepted'])
         ->assertRedirect(route('join-requests.index'))
-        ->assertSessionHas('success', 'Join request berhasil diterima.');
+        ->assertSessionHas('success', 'Permintaan bergabung berhasil diterima.');
 
     expect($reqA->fresh()->request_status)->toBe('accepted')
         ->and(Notification::where('account_id', $applicant->account_id)->where('message', 'like', '%diterima%')->count())->toBe(1);
@@ -257,7 +257,7 @@ test('F9: join requests index only lists applicants for the logged-in owner and 
     $this->actingAs($ownerB)
         ->patch(route('join-requests.update-status', $reqB->request_id), ['request_status' => 'declined'])
         ->assertRedirect(route('join-requests.index'))
-        ->assertSessionHas('success', 'Join request berhasil ditolak.');
+        ->assertSessionHas('success', 'Permintaan bergabung berhasil ditolak.');
 
     expect($reqB->fresh()->request_status)->toBe('declined')
         ->and(Notification::where('account_id', $applicant->account_id)->where('message', 'like', '%ditolak%')->count())->toBe(1);
@@ -275,7 +275,7 @@ test('F10 & F11: student submits pending report with description check, admin ca
     $this->actingAs($reporter)
         ->get(route('reports.create', $postKeep->post_id))
         ->assertOk()
-        ->assertSee('add a description first');
+        ->assertSee('Isi penjelasan terlebih dahulu');
 
     $this->actingAs($reporter)
         ->post(route('reports.store', $postKeep->post_id), [
@@ -394,4 +394,96 @@ test('member quota allows more applicants than slots, decrements remaining quota
         ->assertSessionHas('error', 'Kuota anggota untuk postingan ini sudah penuh.');
 
     expect($requests[4]->fresh()->request_status)->toBe('pending');
+
+    // Owner cannot re-open a post whose quota is already full back to active.
+    $this->actingAs($owner)
+        ->from(route('posts.edit', $post->post_id))
+        ->patch(route('posts.update-status', $post->post_id), ['status' => 'active'])
+        ->assertRedirect(route('posts.edit', $post->post_id))
+        ->assertSessionHasErrors('status');
+
+    expect($post->fresh()->post_status)->toBe('closed');
+});
+
+test('marking notifications as read updates only the current user unread count and clears the sidebar badge', function () {
+    $studentA = makeAccount(['email' => 'notifa@student.test', 'nim' => '5026249101']);
+    $studentB = makeAccount(['email' => 'notifb@student.test', 'nim' => '5026249102']);
+
+    Notification::create([
+        'account_id' => $studentA->account_id,
+        'message' => 'Notifikasi belum dibaca 1',
+        'time_created' => now(),
+    ]);
+    Notification::create([
+        'account_id' => $studentA->account_id,
+        'message' => 'Notifikasi belum dibaca 2',
+        'time_created' => now(),
+    ]);
+    Notification::create([
+        'account_id' => $studentB->account_id,
+        'message' => 'Notifikasi milik user lain',
+        'time_created' => now(),
+    ]);
+
+    $this->actingAs($studentA)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('<span class="notification-badge">2</span>', false);
+
+    $this->actingAs($studentA)
+        ->post(route('notifications.read'))
+        ->assertRedirect(route('notifications.index'));
+
+    expect(Notification::where('account_id', $studentA->account_id)->where('is_read', false)->count())->toBe(0)
+        ->and(Notification::where('account_id', $studentB->account_id)->where('is_read', false)->count())->toBe(1);
+
+    $this->actingAs($studentA)
+        ->get(route('notifications.index'))
+        ->assertOk()
+        ->assertSee('Notifikasi belum dibaca 1')
+        ->assertDontSee('<span class="notification-badge">', false);
+});
+
+test('non-ASCII requirement filenames download safely, owners cannot self-report, and malformed route IDs return 404', function () {
+    $owner = makeAccount(['email' => 'owner-safe@student.test', 'nim' => '5026249201']);
+    $applicant = makeAccount(['email' => 'applicant-safe@student.test', 'nim' => '5026249202']);
+    $post = createPostForAccount($owner, ['title' => 'Safe Route & File Test']);
+
+    $this->actingAs($applicant)
+        ->post(route('join-requests.store', $post->post_id), [
+            'requirement_file' => UploadedFile::fake()->create('CV – Budi’26.pdf', 120, 'application/pdf'),
+        ])
+        ->assertRedirect(route('home'));
+
+    $joinRequest = JoinRequest::where('post_id', $post->post_id)
+        ->where('account_id', $applicant->account_id)
+        ->firstOrFail();
+
+    $this->actingAs($owner)
+        ->get(route('join-requests.file', $joinRequest->request_id))
+        ->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    $this->actingAs($owner)
+        ->get(route('reports.create', $post->post_id))
+        ->assertRedirect(route('posts.show', $post->post_id))
+        ->assertSessionHas('error');
+
+    $this->actingAs($owner)
+        ->post(route('reports.store', $post->post_id), [
+            'reason' => 'Other',
+            'description' => 'Self report attempt.',
+        ])
+        ->assertRedirect(route('posts.show', $post->post_id))
+        ->assertSessionHas('error');
+
+    expect(Report::where('post_id', $post->post_id)->count())->toBe(0);
+
+    $this->actingAs($applicant)
+        ->get('/reports/create/not-a-number')
+        ->assertNotFound();
+
+    $this->actingAs($applicant)
+        ->get('/join-requests/not-a-number/file')
+        ->assertNotFound();
 });

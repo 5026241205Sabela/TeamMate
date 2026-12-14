@@ -11,23 +11,30 @@
 <div>
     <label for="{{ $name }}" class="mb-1.5 block text-sm font-medium text-navy-900">{{ $label }}</label>
 
-    <input
-        id="{{ $name }}"
-        name="{{ $name }}"
-        type="{{ $type }}"
-        @if (! in_array($type, ['password', 'file']))
-            value="{{ old($name) }}"
+    <div class="relative">
+        <input
+            id="{{ $name }}"
+            name="{{ $name }}"
+            type="{{ $type }}"
+            @if (! in_array($type, ['password', 'file']))
+                value="{{ old($name) }}"
+            @endif
+            @if ($hasError)
+                aria-invalid="true"
+                aria-describedby="{{ $name }}-error"
+            @endif
+            {{ $attributes->class([
+                'form-input',
+                'form-input-error' => $hasError,
+                'form-file' => $type === 'file',
+                'pr-24' => $type === 'password',
+            ]) }}
+        >
+
+        @if ($type === 'password')
+            <button type="button" data-password-toggle aria-controls="{{ $name }}" aria-pressed="false" class="absolute inset-y-1 right-1 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-brand hover:bg-navy-50">Lihat</button>
         @endif
-        @if ($hasError)
-            aria-invalid="true"
-            aria-describedby="{{ $name }}-error"
-        @endif
-        {{ $attributes->class([
-            'form-input',
-            'form-input-error' => $hasError,
-            'form-file' => $type === 'file',
-        ]) }}
-    >
+    </div>
 
     @isset($hint)
         <p class="mt-1 text-xs text-slate-500">{{ $hint }}</p>

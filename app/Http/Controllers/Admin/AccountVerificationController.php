@@ -83,7 +83,7 @@ class AccountVerificationController extends Controller
         if (config('mail.default') === 'log') {
             return back()->with(
                 'error',
-                "Data {$account->full_name} telah disetujui, tetapi email TIDAK terkirim karena MAIL_MAILER di .env server ini masih \"".config('mail.default').'". Ubah ke MAIL_MAILER=smtp dan isi MAIL_USERNAME serta MAIL_PASSWORD (Gmail App Password), lalu minta mahasiswa klik "Kirim ulang link".'
+                "Data {$account->full_name} telah disetujui, tetapi email TIDAK terkirim karena MAIL_MAILER di .env server ini masih \"".config('mail.default').'". Ubah ke MAIL_MAILER=smtp dan isi MAIL_USERNAME serta MAIL_PASSWORD (Gmail App Password), lalu minta mahasiswa klik "Kirim ulang tautan".'
             );
         }
 
@@ -100,7 +100,7 @@ class AccountVerificationController extends Controller
 
         return back()->with(
             'success',
-            "Pendaftaran {$account->full_name} disetujui! Link verifikasi telah dikirim ke {$account->email}."
+            "Pendaftaran {$account->full_name} disetujui! Tautan verifikasi telah dikirim ke {$account->email}."
         );
     }
 
@@ -159,6 +159,7 @@ class AccountVerificationController extends Controller
         $nim = e($account->nim ?? '-');
         $university = e($account->university ?? '-');
         $email = e($account->email);
+        $safeKtmPath = e($ktmPath);
 
         $svg = <<<SVG
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
@@ -176,7 +177,7 @@ class AccountVerificationController extends Controller
             <text x="200" y="222" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="bold">{$nim}</text>
             <text x="200" y="256" fill="#94a3b8" font-family="sans-serif" font-size="12">EMAIL KAMPUS / KONTAK</text>
             <text x="200" y="278" fill="#e2e8f0" font-family="sans-serif" font-size="14">{$email}</text>
-            <text x="52" y="326" fill="#64748b" font-family="sans-serif" font-size="11">Preview KTM Digital TeamMate (File: {$ktmPath})</text>
+            <text x="52" y="326" fill="#64748b" font-family="sans-serif" font-size="11">Preview KTM Digital TeamMate (File: {$safeKtmPath})</text>
         </svg>
         SVG;
 

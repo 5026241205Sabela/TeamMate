@@ -1,25 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Apply Join Request | TeamMate')
+@section('title', 'Gabung Tim | TeamMate')
 
 @section('content')
     @php
-        $categoryName = $post->category?->category_name ?? 'Uncategorized';
-        $authorName = $post->account?->full_name ?? 'TeamMate Student';
+        $categoryName = $post->category?->category_name ?? 'Tanpa Kategori';
+        $authorName = $post->account?->full_name ?? 'Mahasiswa TeamMate';
     @endphp
 
     <header class="page-header">
-        <a href="{{ route('posts.show', $post->post_id) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2160f5] hover:underline">
+        <a href="{{ route('posts.show', $post->post_id) }}" class="back-link">
             <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
             </svg>
-            <span>Back to Post Details</span>
+            <span>Kembali ke Detail Postingan</span>
         </a>
-        <h1 class="mt-1.5">Join Request Form</h1>
-        <p>Submit your application and requirement document (CV / portfolio) to join this team.</p>
+        <h1>Formulir Bergabung</h1>
+        <p>Kirim permintaan beserta berkas persyaratan (CV atau portofolio) untuk bergabung dengan tim ini.</p>
     </header>
 
-    <div class="page-body space-y-6">
+    <div class="page-body">
+      <div class="mx-auto max-w-3xl space-y-6">
         <x-form.alerts />
 
         <div class="card space-y-3 p-6">
@@ -33,8 +34,8 @@
             <h2 class="text-lg font-bold text-navy-900">{{ $post->title }}</h2>
 
             <div class="rounded-xl border border-slate-100 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
-                <strong class="font-semibold text-navy-900">Team Criteria:</strong>
-                <p class="mt-1">{{ $post->member_criteria ?: 'Open to committed students from any major.' }}</p>
+                <strong class="font-semibold text-navy-900">Kriteria Tim:</strong>
+                <p class="mt-1">{{ $post->member_criteria ?: 'Terbuka untuk mahasiswa berkomitmen dari berbagai jurusan.' }}</p>
             </div>
         </div>
 
@@ -42,11 +43,11 @@
             @csrf
 
             <section class="form-card">
-                <h2 class="mb-4 text-base font-bold text-navy-900">Applicant Identity</h2>
+                <h2 class="mb-4 text-base font-bold text-navy-900">Identitas Pendaftar</h2>
 
                 <dl class="grid gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm sm:grid-cols-2">
                     <div>
-                        <dt class="text-xs font-semibold text-slate-500 uppercase">Full Name</dt>
+                        <dt class="text-xs font-semibold text-slate-500 uppercase">Nama Lengkap</dt>
                         <dd class="mt-1 font-semibold text-navy-900">{{ $account->full_name }}</dd>
                     </div>
                     <div>
@@ -54,12 +55,12 @@
                         <dd class="mt-1 font-mono font-semibold text-navy-900">{{ $account->nim ?: '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-semibold text-slate-500 uppercase">University</dt>
+                        <dt class="text-xs font-semibold text-slate-500 uppercase">Perguruan Tinggi</dt>
                         <dd class="mt-1 font-semibold text-navy-900">{{ $account->university ?: '-' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-semibold text-slate-500 uppercase">Email</dt>
-                        <dd class="mt-1 font-semibold text-navy-900">{{ $account->email }}</dd>
+                        <dd class="mt-1 font-semibold break-all text-navy-900">{{ $account->email }}</dd>
                     </div>
                 </dl>
             </section>
@@ -67,7 +68,7 @@
             <section class="form-card">
                 <div class="field-group">
                     <label class="field-label" for="requirement_file">
-                        Requirement Document (CV / Portfolio) <span class="required">*</span>
+                        Berkas Persyaratan (CV / Portofolio) <span class="required">*</span>
                     </label>
 
                     <label class="upload-box" for="requirement_file">
@@ -77,8 +78,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v6m-3-3 3-3 3 3" />
                             </svg>
                         </span>
-                        <span class="upload-main" id="requirement-upload-label">Click to upload requirement file</span>
-                        <span class="upload-help">PDF, DOC, DOCX, JPG, or PNG &mdash; maximum 5 MB</span>
+                        <span class="upload-main" id="requirement-upload-label">Klik untuk mengunggah berkas</span>
+                        <span class="upload-help">PDF, DOC, DOCX, JPG, atau PNG &mdash; maksimal 5 MB</span>
                         <input
                             class="file-input"
                             type="file"
@@ -96,15 +97,16 @@
             </section>
 
             <div class="form-actions">
-                <a href="{{ route('home') }}" class="btn">Cancel</a>
+                <a href="{{ route('home') }}" class="btn">Batal</a>
                 <button type="submit" class="btn-primary">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                     </svg>
-                    <span>Submit</span>
+                    <span>Kirim Permintaan</span>
                 </button>
             </div>
         </form>
+      </div>
     </div>
 @endsection
 
@@ -115,7 +117,7 @@
 
         fileInput?.addEventListener('change', function () {
             const file = this.files && this.files[0];
-            fileLabel.textContent = file ? file.name : 'Click to upload requirement file';
+            fileLabel.textContent = file ? file.name : 'Klik untuk mengunggah berkas';
         });
     </script>
 @endpush

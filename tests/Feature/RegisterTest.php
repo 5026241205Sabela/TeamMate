@@ -30,7 +30,7 @@ function validRegistrationData(array $overrides = []): array
 test('register page can be rendered', function () {
     $this->get(route('register'))
         ->assertOk()
-        ->assertSee(['Full Name', 'Email Address', 'Phone Number', 'University', 'Student ID (NIM)', 'KTM Upload', 'Confirm Password'])
+        ->assertSee(['Nama Lengkap', 'Alamat Email', 'Nomor Telepon', 'Perguruan Tinggi', 'NIM', 'Unggah KTM', 'Konfirmasi Kata Sandi'])
         ->assertSee(route('login'), false);
 });
 
@@ -153,18 +153,18 @@ test('phone number rejects non-numeric text, plus prefix, and invalid digit leng
     $this->post(route('register.store'), validRegistrationData(['phone' => $phone]))
         ->assertSessionHasErrors(['phone' => $expectedMessage]);
 })->with([
-    'text instead of number' => ['abcde12345', 'Phone number must be numbers only (0-9), without + or spaces.'],
-    'plus prefix' => ['+628123456789', 'Phone number must be numbers only (0-9), without + or spaces.'],
-    'too short' => ['08123', 'Phone number must be between 9 and 15 digits.'],
-    'too long' => ['081234567890123456', 'Phone number must be between 9 and 15 digits.'],
+    'text instead of number' => ['abcde12345', 'Nomor telepon hanya boleh berisi angka (0-9), tanpa + atau spasi.'],
+    'plus prefix' => ['+628123456789', 'Nomor telepon hanya boleh berisi angka (0-9), tanpa + atau spasi.'],
+    'too short' => ['08123', 'Nomor telepon harus 9 sampai 15 digit.'],
+    'too long' => ['081234567890123456', 'Nomor telepon harus 9 sampai 15 digit.'],
 ]);
 
 test('student id rejects non-numeric text and invalid digit lengths with specific messages', function (string $nim, string $expectedMessage) {
     $this->post(route('register.store'), validRegistrationData(['student_id' => $nim]))
         ->assertSessionHasErrors(['student_id' => $expectedMessage]);
 })->with([
-    'text instead of number' => ['NIM2026ABC', 'Student ID (NIM) must be numbers only (0-9).'],
-    'too short' => ['12345', 'Student ID (NIM) must be between 6 and 20 digits.'],
+    'text instead of number' => ['NIM2026ABC', 'NIM hanya boleh berisi angka (0-9).'],
+    'too short' => ['12345', 'NIM harus 6 sampai 20 digit.'],
 ]);
 
 test('full name and university reject numeric-only or invalid values with clear messages', function () {
@@ -174,8 +174,8 @@ test('full name and university reject numeric-only or invalid values with clear 
         'password' => '1234',
         'password_confirmation' => '1234',
     ]))->assertSessionHasErrors([
-        'name' => 'Full name must contain letters only (no numbers or symbols).',
-        'university' => 'University must contain letters (cannot be numbers or symbols only).',
-        'password' => 'Password must be at least 8 characters.',
+        'name' => 'Nama lengkap hanya boleh berisi huruf (tanpa angka atau simbol).',
+        'university' => 'Nama perguruan tinggi harus mengandung huruf (tidak boleh hanya angka atau simbol).',
+        'password' => 'Kata sandi minimal 8 karakter.',
     ]);
 });

@@ -8,6 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Report extends Model
 {
+    /** Stored value => label shown to users. Values stay English so existing rows keep matching. */
+    public const REASONS = [
+        'Spam or misleading' => 'Spam atau menyesatkan',
+        'Inappropriate content' => 'Konten tidak pantas',
+        'Harassment or bullying' => 'Pelecehan atau perundungan',
+        'Scam or fraud' => 'Penipuan',
+        'Other' => 'Lainnya',
+    ];
+
     use HasUuids;
 
     protected $table = 'reports';

@@ -39,8 +39,8 @@ test('authenticated accounts see the homepage with sidebar, filter and shimmer s
     $this->actingAs($account)
         ->get(route('home'))
         ->assertOk()
-        ->assertSee('Find Your Competition Teammate')
-        ->assertSee('Active Recruitment Posts')
+        ->assertSee('Temukan Rekan Tim Lombamu')
+        ->assertSee('Lowongan Tim Terbaru')
         ->assertSee('data-feed-url="'.route('posts.latest').'"', false)
         ->assertSee('data-feed-skeleton', false)
         ->assertSee('skeleton', false)
@@ -130,10 +130,11 @@ test('the feed shows an empty state with a call to action', function () {
 
 test('teammate pages (my posts, edit post status, join requests and report form) render without errors', function () {
     $account = makeAccount();
+    $reporter = makeAccount(['email' => 'reporter@student.test', 'nim' => '5026249904']);
     $post = makePost(['account' => $account, 'title' => 'GEMASTIK XVII']);
 
     $this->actingAs($account)->get(route('posts.index'))->assertOk()->assertSee('GEMASTIK XVII');
-    $this->actingAs($account)->get(route('posts.edit', $post->post_id))->assertOk()->assertSee('Post Status');
-    $this->actingAs($account)->get(route('join-requests.index'))->assertOk()->assertSee('Join Requests');
-    $this->actingAs($account)->get(route('reports.create', $post->post_id))->assertOk()->assertSee('Report Form');
+    $this->actingAs($account)->get(route('posts.edit', $post->post_id))->assertOk()->assertSee('Status Postingan');
+    $this->actingAs($account)->get(route('join-requests.index'))->assertOk()->assertSee('Permintaan Bergabung');
+    $this->actingAs($reporter)->get(route('reports.create', $post->post_id))->assertOk()->assertSee('Laporkan Postingan');
 });

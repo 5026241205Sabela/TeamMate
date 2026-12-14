@@ -13,17 +13,18 @@ class DeleteCompletedPosts extends Command
 
     public function handle(): int
     {
-        $posts = Post::where('post_status', 'completed')
-            ->whereNotNull('deletion_schedule')
-            ->where('deletion_schedule', '<=', now())
-            ->get();
-
         $deleted = 0;
 
-        foreach ($posts as $post) {
-            $post->deleteWithRelations();
-            $deleted++;
-        }
+        Post::query()
+            ->where('post_status', 'completed')
+            ->whereNotNull('deletion_schedule')
+            ->where('deletion_schedule', '<=', now())
+            ->chunkById(50, function ($posts) use (&$deleted): void {
+                foreach ($posts as $post) {
+                    $post->deleteWithRelations();
+                    $deleted++;
+                }
+            }, 'post_id');
 
         $this->info("{$deleted} completed post(s) deleted.");
 

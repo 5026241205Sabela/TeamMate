@@ -157,6 +157,12 @@ class CompetitionPostController extends Controller
             ->where('account_id', $account->account_id)
             ->firstOrFail();
 
+        if ($validated['status'] === 'active' && $post->remainingSlots() <= 0) {
+            return back()
+                ->withErrors(['status' => 'Kuota anggota postingan ini sudah penuh sehingga status tidak dapat dibuka kembali ke Masih Mencari.'])
+                ->withInput();
+        }
+
         $post->post_status = $validated['status'];
 
         if ($validated['status'] === 'completed') {
@@ -171,7 +177,7 @@ class CompetitionPostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with('success', 'Status successfully updated');
+            ->with('success', 'Status berhasil diperbarui.');
     }
 
     /**
@@ -214,11 +220,11 @@ class CompetitionPostController extends Controller
                 'member_criteria' => ['nullable', 'string'],
             ],
             [
-                'title.required' => 'Competition title wajib diisi.',
-                'title.max' => 'Competition title maksimal 255 karakter.',
+                'title.required' => 'Judul kompetisi wajib diisi.',
+                'title.max' => 'Judul kompetisi maksimal 255 karakter.',
                 'category_id.required' => 'Silakan pilih kategori kompetisi.',
                 'category_id.exists' => 'Kategori yang dipilih tidak tersedia.',
-                'description.required' => 'Competition description wajib diisi.',
+                'description.required' => 'Deskripsi kompetisi wajib diisi.',
                 'poster.required' => 'Poster kompetisi wajib diunggah.',
                 'poster.image' => 'File poster harus berupa gambar.',
                 'poster.mimes' => 'Format poster harus JPG, JPEG, PNG, atau WEBP.',
@@ -267,6 +273,6 @@ class CompetitionPostController extends Controller
 
         return redirect()
             ->route('home')
-            ->with('success', 'Competition post berhasil dipublikasikan!');
+            ->with('success', 'Postingan kompetisi berhasil diterbitkan!');
     }
 }

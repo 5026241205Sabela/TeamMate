@@ -8,8 +8,9 @@
         $account = auth()->user();
     @endphp
 
-    <section class="px-4 py-12 sm:py-16">
-        <div class="card mx-auto max-w-xl p-6 sm:p-10">
+    <section class="relative isolate overflow-hidden px-4 py-8 sm:py-16">
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="card mx-auto max-w-xl rounded-3xl shadow-xl shadow-navy-900/5 p-5 sm:p-10">
             @if ($account->isPendingAdminVerification())
                 <div class="text-center">
                     <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-amber-100 text-amber-800">
@@ -29,7 +30,7 @@
                     <h1 class="mt-3 text-2xl font-bold text-navy-900 sm:text-3xl">Menunggu Verifikasi Admin</h1>
                     <p class="mt-2 text-sm leading-relaxed text-slate-600">
                         Data pendaftaran kamu sudah kami terima. Saat ini Admin sedang memeriksa keabsahan data kamu sebelum
-                        mengirimkan link aktivasi ke
+                        mengirimkan tautan aktivasi ke
                         <span class="font-semibold text-navy-900">{{ $account->email }}</span>.
                     </p>
                 </div>
@@ -43,16 +44,16 @@
                             class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">&#10003;</span>
                         <div>
                             <p class="font-semibold text-navy-900">1. Pengisian Data Diri</p>
-                            <p class="text-xs text-slate-600">{{ $account->full_name }} &middot; {{ $account->university }}
+                            <p class="text-left text-xs text-slate-600">{{ $account->full_name }} &middot; {{ $account->university }}
                                 (NIM: {{ $account->nim }})</p>
                         </div>
                     </li>
                     <li class="flex items-start gap-3">
                         <span
-                            class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2160f5] text-xs font-bold text-white">2</span>
+                            class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">2</span>
                         <div>
                             <p class="font-semibold text-navy-900">2. Pemeriksaan Data oleh Admin</p>
-                            <p class="text-xs text-slate-600">Admin memvalidasi kecocokan identitas. Jika valid, link
+                            <p class="text-xs text-slate-600">Admin memvalidasi kecocokan identitas. Jika valid, tautan
                                 verifikasi dikirim ke email; jika tidak valid, pesan penolakan dikirim ke email.</p>
                         </div>
                     </li>
@@ -60,10 +61,10 @@
                         <span
                             class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-300 text-xs font-bold text-slate-700">3</span>
                         <div>
-                            <p class="font-semibold text-navy-900">3. Klik Link Verifikasi di Email &amp; Masuk ke Homepage
+                            <p class="font-semibold text-navy-900">3. Klik Tautan Verifikasi di Email &amp; Masuk ke Beranda
                             </p>
-                            <p class="text-xs text-slate-600">Setelah menerima email verifikasi dari Admin, klik link di
-                                dalamnya untuk langsung masuk ke Home Page.</p>
+                            <p class="text-xs text-slate-600">Setelah menerima email verifikasi dari Admin, klik tautan di
+                                dalamnya untuk langsung masuk ke Beranda.</p>
                         </div>
                     </li>
                 </ol>
@@ -130,9 +131,9 @@
 
                     <h1 class="mt-3 text-2xl font-bold text-navy-900 sm:text-3xl">Cek email kamu</h1>
                     <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                        Admin telah memverifikasi data dan KTM kamu! Kami mengirim link verifikasi ke
+                        Admin telah memverifikasi data dan KTM kamu! Kami mengirim tautan verifikasi ke
                         <span class="font-semibold text-navy-900">{{ $account->email }}</span>.
-                        Klik link tersebut untuk mengaktifkan akun dan langsung masuk ke Home Page.
+                        Klik tautan tersebut untuk mengaktifkan akun dan langsung masuk ke Beranda.
                     </p>
                 </div>
 
@@ -140,7 +141,7 @@
 
                 <form method="POST" action="{{ route('verification.send') }}" class="mt-6">
                     @csrf
-                    <button type="submit" class="btn-primary w-full py-3">Kirim ulang link verifikasi</button>
+                    <button type="submit" class="btn-primary w-full py-3">Kirim ulang tautan verifikasi</button>
                 </form>
 
                 <form method="POST" action="{{ route('logout') }}" class="mt-4 text-center">

@@ -78,13 +78,13 @@ class RegisterRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'full name',
-            'email' => 'email address',
-            'phone' => 'phone number',
-            'university' => 'university',
-            'student_id' => 'student ID (NIM)',
+            'name' => 'nama lengkap',
+            'email' => 'alamat email',
+            'phone' => 'nomor telepon',
+            'university' => 'perguruan tinggi',
+            'student_id' => 'NIM',
             'ktm' => 'KTM',
-            'password' => 'password',
+            'password' => 'kata sandi',
         ];
     }
 
@@ -96,38 +96,38 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Full name is required.',
-            'name.min' => 'Full name must be at least 2 characters.',
-            'name.max' => 'Full name must not exceed 255 characters.',
-            'name.regex' => 'Full name must contain letters only (no numbers or symbols).',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.min' => 'Nama lengkap minimal 2 karakter.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'name.regex' => 'Nama lengkap hanya boleh berisi huruf (tanpa angka atau simbol).',
 
-            'email.required' => 'Email address is required.',
-            'email.email' => 'Email address must be a valid email format (e.g. name@example.com).',
-            'email.max' => 'Email address must not exceed 255 characters.',
-            'email.unique' => 'This email address is already registered.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid (contoh: nama@contoh.com).',
+            'email.max' => 'Alamat email maksimal 255 karakter.',
+            'email.unique' => 'Alamat email ini sudah terdaftar.',
 
-            'phone.required' => 'Phone number is required.',
-            'phone.regex' => 'Phone number must be numbers only (0-9), without + or spaces.',
-            'phone.digits_between' => 'Phone number must be between 9 and 15 digits.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka (0-9), tanpa + atau spasi.',
+            'phone.digits_between' => 'Nomor telepon harus 9 sampai 15 digit.',
 
-            'university.required' => 'University is required.',
-            'university.min' => 'University must be at least 2 characters.',
-            'university.max' => 'University must not exceed 255 characters.',
-            'university.regex' => 'University must contain letters (cannot be numbers or symbols only).',
+            'university.required' => 'Perguruan tinggi wajib diisi.',
+            'university.min' => 'Nama perguruan tinggi minimal 2 karakter.',
+            'university.max' => 'Nama perguruan tinggi maksimal 255 karakter.',
+            'university.regex' => 'Nama perguruan tinggi harus mengandung huruf (tidak boleh hanya angka atau simbol).',
 
-            'student_id.required' => 'Student ID (NIM) is required.',
-            'student_id.regex' => 'Student ID (NIM) must be numbers only (0-9).',
-            'student_id.digits_between' => 'Student ID (NIM) must be between 6 and 20 digits.',
-            'student_id.unique' => 'This student ID (NIM) is already registered.',
+            'student_id.required' => 'NIM wajib diisi.',
+            'student_id.regex' => 'NIM hanya boleh berisi angka (0-9).',
+            'student_id.digits_between' => 'NIM harus 6 sampai 20 digit.',
+            'student_id.unique' => 'NIM ini sudah terdaftar.',
 
-            'ktm.required' => 'KTM file is required.',
-            'ktm.file' => 'KTM must be a valid uploaded file.',
-            'ktm.mimes' => 'KTM must be a PDF, JPG, or PNG file.',
-            'ktm.max' => 'KTM file must not be larger than 2 MB.',
+            'ktm.required' => 'Berkas KTM wajib diunggah.',
+            'ktm.file' => 'Berkas KTM tidak valid.',
+            'ktm.mimes' => 'KTM harus berformat PDF, JPG, atau PNG.',
+            'ktm.max' => 'Ukuran berkas KTM maksimal 2 MB.',
 
-            'password.required' => 'Password is required.',
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.confirmed' => 'Password confirmation does not match.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ];
     }
 }

@@ -192,9 +192,11 @@ class StoredFile extends Model
             return null;
         }
 
+        $safeHeaders = array_merge(['X-Content-Type-Options' => 'nosniff'], $headers);
+
         foreach ($disks as $disk) {
             if (Storage::disk($disk)->exists($path)) {
-                return response()->file(Storage::disk($disk)->path($path), $headers);
+                return response()->file(Storage::disk($disk)->path($path), $safeHeaders);
             }
         }
 
@@ -213,7 +215,7 @@ class StoredFile extends Model
         return response($bytes, 200, array_merge([
             'Content-Type' => $record->mime_type ?: 'application/octet-stream',
             'Content-Length' => (string) strlen($bytes),
-        ], $headers));
+        ], $safeHeaders));
     }
 
     /**

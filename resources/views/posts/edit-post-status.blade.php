@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Post | TeamMate')
+@section('title', 'Ubah Postingan | TeamMate')
 
 @section('content')
     @php
@@ -9,14 +9,14 @@
     @endphp
 
     <header class="page-header">
-        <a href="{{ route('posts.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2160f5] hover:underline">
+        <a href="{{ route('posts.index') }}" class="back-link">
             <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
             </svg>
-            <span>Back to My Posts</span>
+            <span>Kembali ke Postingan Saya</span>
         </a>
-        <h1 class="mt-1.5">Edit Post</h1>
-        <p>Update the recruitment status for your post.</p>
+        <h1>Ubah Postingan</h1>
+        <p>Perbarui status rekrutmen postinganmu.</p>
     </header>
 
     <section class="page-body">
@@ -41,12 +41,12 @@
                 @endif
 
                 <div class="min-w-0">
-                    <span class="rounded-md bg-navy-50 px-2.5 py-0.5 text-xs font-semibold text-[#2160f5]">
-                        {{ $post->category?->category_name ?? 'Uncategorized' }}
+                    <span class="rounded-md bg-navy-50 px-2.5 py-0.5 text-xs font-semibold text-brand">
+                        {{ $post->category?->category_name ?? 'Tanpa Kategori' }}
                     </span>
                     <h2 class="mt-1.5 truncate text-base font-bold text-navy-900">{{ $post->title }}</h2>
                     <p class="mt-0.5 font-mono text-xs text-slate-500 tabular-nums">
-                        Created {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}
+                        Dibuat {{ $post->date_created ? $post->date_created->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB' : '-' }}
                     </p>
                 </div>
             </div>
@@ -59,13 +59,31 @@
                 @csrf
                 @method('PATCH')
 
-                <h2 class="text-base font-bold text-navy-900">Post Status</h2>
+                <h2 class="text-base font-bold text-navy-900">Status Postingan</h2>
 
                 @php
+                    $isQuotaFull = $post->remainingSlots() <= 0;
                     $options = [
-                        ['value' => 'active', 'title' => 'Still Looking', 'desc' => 'Your post remains visible and open for applications.'],
-                        ['value' => 'closed', 'title' => 'Done Accepting', 'desc' => 'Stop receiving new applications while keeping the post visible.'],
-                        ['value' => 'completed', 'title' => 'Found a TeamMate', 'desc' => 'Mark your team as complete. This post will be automatically deleted after 2 days.'],
+                        [
+                            'value' => 'active',
+                            'title' => 'Masih Mencari',
+                            'desc' => $isQuotaFull && $post->post_status !== 'active'
+                                ? "Kuota anggota sudah penuh ({$post->acceptedMembersCount()}/{$post->neededMembers()}), sehingga status tidak dapat dibuka kembali."
+                                : 'Postingan tetap tampil dan menerima permintaan bergabung.',
+                            'disabled' => $isQuotaFull && $post->post_status !== 'active',
+                        ],
+                        [
+                            'value' => 'closed',
+                            'title' => 'Pendaftaran Ditutup',
+                            'desc' => 'Berhenti menerima permintaan baru, tetapi postingan tetap tampil.',
+                            'disabled' => false,
+                        ],
+                        [
+                            'value' => 'completed',
+                            'title' => 'Tim Terbentuk',
+                            'desc' => 'Tandai tim sudah lengkap. Postingan akan terhapus otomatis setelah 2 hari.',
+                            'disabled' => false,
+                        ],
                     ];
                 @endphp
 
@@ -73,18 +91,23 @@
                     @foreach ($options as $opt)
                         @php
                             $isSelected = $currentStatus === $opt['value'];
+                            $isDisabled = $opt['disabled'];
                         @endphp
                         <label
-                            data-status-option
-                            class="flex cursor-pointer items-start gap-3.5 rounded-2xl border-2 p-4 transition {{ $isSelected ? 'border-[#2160f5] bg-navy-50/70' : 'border-slate-200 bg-white hover:border-slate-300' }}"
+                            @class([
+                                'flex items-start gap-3.5 rounded-2xl border-2 p-4 transition',
+                                'cursor-not-allowed border-slate-200 bg-slate-50 opacity-60' => $isDisabled,
+                                'cursor-pointer border-slate-200 bg-white hover:border-slate-300 has-checked:border-brand has-checked:bg-navy-50/70' => ! $isDisabled,
+                            ])
                         >
                             <input
                                 type="radio"
                                 name="status"
                                 value="{{ $opt['value'] }}"
                                 @checked($isSelected)
-                                @if ($loop->first) required @endif
-                                class="mt-1 size-4 shrink-0 accent-[#2160f5]"
+                                @disabled($isDisabled)
+                                @if (! $isDisabled) required @endif
+                                class="mt-1 size-4 shrink-0 accent-brand"
                             >
                             <div>
                                 <div class="text-sm font-bold text-navy-900">{{ $opt['title'] }}</div>
@@ -99,27 +122,10 @@
                 @enderror
 
                 <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
-                    <a href="{{ route('posts.index') }}" class="btn">Cancel</a>
-                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <a href="{{ route('posts.index') }}" class="btn">Batal</a>
+                    <button type="submit" class="btn-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
     </section>
 @endsection
-
-@push('scripts')
-    <script>
-        const statusOptions = document.querySelectorAll('[data-status-option]');
-
-        statusOptions.forEach((option) => {
-            option.querySelector('input')?.addEventListener('change', () => {
-                statusOptions.forEach((item) => {
-                    item.classList.remove('border-[#2160f5]', 'bg-navy-50/70');
-                    item.classList.add('border-slate-200', 'bg-white');
-                });
-                option.classList.remove('border-slate-200', 'bg-white');
-                option.classList.add('border-[#2160f5]', 'bg-navy-50/70');
-            });
-        });
-    </script>
-@endpush

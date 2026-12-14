@@ -7,7 +7,7 @@ beforeEach(function () {
 test('login page can be rendered', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee(['NIM / Email', 'Password', 'Remember Me', 'Forgot Password?'])
+        ->assertSee(['NIM / Email', 'Kata Sandi', 'Ingat saya', 'Lupa kata sandi?'])
         ->assertSee(route('register'), false)
         ->assertSee(route('password.request'), false);
 });
@@ -100,5 +100,5 @@ test('authenticated accounts can open the homepage and create post page', functi
 test('forgot password page can be rendered', function () {
     $this->get(route('password.request'))
         ->assertOk()
-        ->assertSee('Back to Login');
+        ->assertSee('Kembali ke Halaman Masuk');
 });

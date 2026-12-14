@@ -9,10 +9,12 @@ use App\Models\Post;
 use App\Models\RequirementFile;
 use App\Models\StoredFile;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -71,11 +73,35 @@ class JoinRequestController extends Controller
             return back()->with('error', 'File persyaratan gagal diunggah. Silakan coba lagi.');
         }
 
+        $blockedReason = null;
+
         try {
-            DB::transaction(function () use ($account, $post, $file, $storedPath): void {
+            DB::transaction(function () use ($account, $post, $file, $storedPath, &$blockedReason): void {
+                $lockedPost = Post::query()
+                    ->where('post_id', $post->post_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $lockedPost || $lockedPost->post_status !== 'active' || $lockedPost->remainingSlots() <= 0) {
+                    $blockedReason = 'closed';
+
+                    return;
+                }
+
+                $alreadyApplied = JoinRequest::query()
+                    ->where('post_id', $lockedPost->post_id)
+                    ->where('account_id', $account->account_id)
+                    ->exists();
+
+                if ($alreadyApplied) {
+                    $blockedReason = 'duplicate';
+
+                    return;
+                }
+
                 $joinRequest = JoinRequest::create([
                     'account_id' => $account->account_id,
-                    'post_id' => $post->post_id,
+                    'post_id' => $lockedPost->post_id,
                     'request_date' => now(),
                     'request_status' => 'pending',
                 ]);
@@ -89,11 +115,17 @@ class JoinRequestController extends Controller
                 ]);
 
                 Notification::create([
-                    'account_id' => $post->account_id,
-                    'message' => "Permintaan bergabung baru dari {$account->full_name} untuk postingan \"{$post->title}\".",
+                    'account_id' => $lockedPost->account_id,
+                    'message' => "Permintaan bergabung baru dari {$account->full_name} untuk postingan \"{$lockedPost->title}\".",
                     'time_created' => now(),
                 ]);
             });
+        } catch (UniqueConstraintViolationException) {
+            StoredFile::deletePath($storedPath, ['local']);
+
+            return redirect()
+                ->route('posts.show', $post->post_id)
+                ->with('info', 'Kamu sudah mengirim permintaan untuk postingan ini.');
         } catch (Throwable $exception) {
             StoredFile::deletePath($storedPath, ['local']);
             report($exception);
@@ -101,9 +133,17 @@ class JoinRequestController extends Controller
             return back()->with('error', 'Permintaan bergabung gagal disimpan. Silakan coba lagi.');
         }
 
+        if ($blockedReason !== null) {
+            StoredFile::deletePath($storedPath, ['local']);
+
+            return $blockedReason === 'duplicate'
+                ? redirect()->route('posts.show', $post->post_id)->with('info', 'Kamu sudah mengirim permintaan untuk postingan ini.')
+                : redirect()->route('posts.show', $post->post_id)->with('error', 'Postingan ini sudah tidak menerima permintaan bergabung.');
+        }
+
         return redirect()
             ->route('home')
-            ->with('success', 'Application is successfully submitted and recorded');
+            ->with('success', 'Permintaan bergabung berhasil dikirim.');
     }
 
     /**
@@ -173,7 +213,7 @@ class JoinRequestController extends Controller
         if ($joinRequest->request_status !== 'pending') {
             return back()->with(
                 'error',
-                'This request has already been reviewed.'
+                'Permintaan ini sudah ditinjau.'
             );
         }
 
@@ -238,7 +278,7 @@ class JoinRequestController extends Controller
         });
 
         if ($alreadyReviewed) {
-            return back()->with('error', 'This request has already been reviewed.');
+            return back()->with('error', 'Permintaan ini sudah ditinjau.');
         }
 
         if ($quotaFull) {
@@ -246,8 +286,8 @@ class JoinRequestController extends Controller
         }
 
         $flashMessage = $status === 'accepted'
-            ? 'Join request berhasil diterima.'
-            : 'Join request berhasil ditolak.';
+            ? 'Permintaan bergabung berhasil diterima.'
+            : 'Permintaan bergabung berhasil ditolak.';
 
         $postId = $request->integer('post_id');
 
@@ -272,10 +312,18 @@ class JoinRequestController extends Controller
         $file = $joinRequest->requirementFile;
         abort_unless($file && filled($file->file_location), 404);
 
+        $originalName = basename((string) $file->file_name) ?: 'attachment';
+        $asciiFallback = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '_', Str::ascii($originalName)), '._');
+
+        if ($asciiFallback === '') {
+            $asciiFallback = 'attachment';
+        }
+
         $response = StoredFile::toResponse($file->file_location, ['local'], [
             'Content-Disposition' => HeaderUtils::makeDisposition(
                 HeaderUtils::DISPOSITION_INLINE,
-                basename((string) $file->file_name) ?: 'attachment'
+                $originalName,
+                $asciiFallback
             ),
         ]);
 
@@ -292,13 +340,13 @@ class JoinRequestController extends Controller
         if ((int) $post->account_id === (int) $account->account_id) {
             return redirect()
                 ->route('posts.show', $post->post_id)
-                ->with('error', 'You cannot apply to your own post.');
+                ->with('error', 'Kamu tidak dapat bergabung ke postinganmu sendiri.');
         }
 
         if ($post->post_status !== 'active' || $post->remainingSlots() <= 0) {
             return redirect()
                 ->route('posts.show', $post->post_id)
-                ->with('error', 'This post is no longer accepting applications.');
+                ->with('error', 'Postingan ini sudah tidak menerima permintaan bergabung.');
         }
 
         $alreadyApplied = JoinRequest::query()
@@ -309,7 +357,7 @@ class JoinRequestController extends Controller
         if ($alreadyApplied) {
             return redirect()
                 ->route('posts.show', $post->post_id)
-                ->with('info', 'You have already submitted an application for this post.');
+                ->with('info', 'Kamu sudah mengirim permintaan untuk postingan ini.');
         }
 
         return null;

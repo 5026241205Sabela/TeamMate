@@ -20,13 +20,13 @@
         : null;
 
     $toneClasses = match ($tone) {
-        'blue' => 'bg-[#2160f5] text-white',
+        'blue' => 'bg-brand text-white',
         'slate' => 'bg-slate-600 text-white',
         default => 'bg-[#079b72] text-white',
     };
 
     $photoUrl = $account?->profilePhotoUrl();
-    $name = $account?->full_name ?? 'TeamMate Student';
+    $name = $account?->full_name ?? 'Mahasiswa TeamMate';
     $initials = $account?->initials() ?? 'TM';
 @endphp
 

@@ -26,16 +26,19 @@ class AppServiceProvider extends ServiceProvider
             @set_time_limit(120);
         }
 
-        $this->app['url']->setKeyResolver(function (): array {
-            $sharedKey = 'base64:UzlPsHVzWRRmAl8yyiJ9X/bkZsyBvKHa34pXmIL1u5g=';
-            $appKey = (string) config('app.key', $sharedKey);
+        // shortcut: shares a fallback signing key in non-production so verification links work across teammates' local laptops; remove once deployed to a single server with one APP_KEY.
+        if (! $this->app->isProduction()) {
+            $this->app['url']->setKeyResolver(function (): array {
+                $sharedKey = 'base64:UzlPsHVzWRRmAl8yyiJ9X/bkZsyBvKHa34pXmIL1u5g=';
+                $appKey = (string) config('app.key', $sharedKey);
 
-            return array_values(array_unique(array_filter([
-                $sharedKey,
-                $appKey,
-                ...(config('app.previous_keys') ?? []),
-            ])));
-        });
+                return array_values(array_unique(array_filter([
+                    $sharedKey,
+                    $appKey,
+                    ...(config('app.previous_keys') ?? []),
+                ])));
+            });
+        }
 
         // Sign the relative verification path so links work across localhost and 127.0.0.1.
         VerifyEmail::createUrlUsing(function (object $notifiable): string {
@@ -57,9 +60,9 @@ class AppServiceProvider extends ServiceProvider
                 ->subject('Verifikasi email akun TeamMate kamu')
                 ->greeting('Halo, '.$notifiable->full_name.'!')
                 ->line('Selamat! Data diri dan dokumen KTM yang kamu daftarkan di TeamMate telah diperiksa dan dinyatakan VALID oleh Admin.')
-                ->line('Klik tombol di bawah ini untuk memverifikasi alamat email kamu dan langsung masuk ke Home Page TeamMate.')
+                ->line('Klik tombol di bawah ini untuk memverifikasi alamat email kamu dan langsung masuk ke Beranda TeamMate.')
                 ->action('Verifikasi Email', $url)
-                ->line('Link ini berlaku selama '.config('auth.verification.expire', 60).' menit.')
+                ->line('Tautan ini berlaku selama '.config('auth.verification.expire', 60).' menit.')
                 ->line('Jika kamu tidak merasa membuat akun, abaikan email ini.')
                 ->salutation('Salam, Tim Admin TeamMate');
         });
