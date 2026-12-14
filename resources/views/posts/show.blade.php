@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', $post->title.' | TeamMate')
@@ -86,7 +87,7 @@
                 </div>
             @endif
 
-            {{-- Right: Structured Details Panel (Header + Scrollable Caption + Pinned Actions) --}}
+            {{-- Right: Structured Details Panel --}}
             <div class="flex min-w-0 flex-col bg-white lg:max-h-[42rem]">
                 {{-- Top Author Header Bar --}}
                 <div class="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-4 sm:px-6">
@@ -123,7 +124,7 @@
                         <p class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ trim($post->description ?: 'Tidak ada deskripsi tambahan.') }}</p>
                     </div>
 
-                    {{-- Live Team Quota & Slot Progress (Matches Reference Blueprint) --}}
+                    {{-- Live Team Quota & Slot Progress --}}
                     <div class="rounded-xl border border-slate-200/90 bg-page p-4">
                         <x-post-slots :post="$post" show-header />
                     </div>
@@ -190,13 +191,28 @@
                         </button>
                     @else
                         <div class="flex flex-wrap items-center gap-2">
-                            @if ($existingRequest)
+                            @if ($existingRequest && $existingRequest->request_status === 'declined')
+                                @if ($post->post_status === 'active' && $post->remainingSlots() > 0)
+                                    <a href="{{ route('join-requests.create', $post->post_id) }}" class="btn-success text-xs">
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                                        </svg>
+                                        <span>Ajukan Kembali</span>
+                                    </a>
+                                @else
+                                    <span class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-500">
+                                        Pendaftaran Ditutup
+                                    </span>
+                                @endif
+
+                            @elseif ($existingRequest)
                                 <span class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700">
                                     <svg class="size-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5" />
                                     </svg>
-                                    <span>Permintaan Terkirim ({{ ['pending' => 'Menunggu', 'accepted' => 'Diterima', 'declined' => 'Ditolak'][$existingRequest->request_status] ?? $existingRequest->request_status }})</span>
+                                    <span>Permintaan Terkirim ({{ ['pending' => 'Menunggu', 'accepted' => 'Diterima'][$existingRequest->request_status] ?? $existingRequest->request_status }})</span>
                                 </span>
+
                             @elseif ($post->post_status === 'active' && $post->remainingSlots() > 0)
                                 <a href="{{ route('join-requests.create', $post->post_id) }}" class="btn-success text-xs">
                                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -247,9 +263,11 @@
         @push('scripts')
             <script>
                 const deleteDialog = document.getElementById('delete-post-dialog');
+
                 document.querySelector('[data-open-delete-dialog]')?.addEventListener('click', () => {
                     deleteDialog?.showModal();
                 });
+
                 document.querySelector('[data-close-delete-dialog]')?.addEventListener('click', () => {
                     deleteDialog?.close();
                 });

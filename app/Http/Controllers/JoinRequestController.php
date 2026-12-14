@@ -43,7 +43,7 @@ class JoinRequestController extends Controller
     }
 
     /**
-     * Store a new join request along with its uploaded requirement file.
+     * Store a new join request or resubmit a previously declined request.
      */
     public function store(Request $request, Post $post): RedirectResponse
     {
@@ -56,13 +56,25 @@ class JoinRequestController extends Controller
 
         $request->validate(
             [
-                'requirement_file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+                'requirement_file' => [
+                    'required',
+                    'file',
+                    'mimes:pdf,doc,docx,jpg,jpeg,png',
+                    'max:5120',
+                ],
             ],
             [
-                'requirement_file.required' => 'Semua kolom wajib diisi, termasuk file persyaratan.',
-                'requirement_file.file' => 'File persyaratan tidak valid.',
-                'requirement_file.mimes' => 'Format file persyaratan harus PDF, DOC, DOCX, JPG, atau PNG.',
-                'requirement_file.max' => 'Ukuran file persyaratan maksimal 5 MB.',
+                'requirement_file.required' =>
+                    'Silakan unggah berkas persyaratan terlebih dahulu.',
+
+                'requirement_file.file' =>
+                    'Berkas yang diunggah tidak valid.',
+
+                'requirement_file.mimes' =>
+                    'Format berkas harus PDF, DOC, DOCX, JPG, JPEG, atau PNG.',
+
+                'requirement_file.max' =>
+                    'Ukuran berkas maksimal 5 MB.',
             ]
         );
 
@@ -74,9 +86,17 @@ class JoinRequestController extends Controller
         }
 
         $blockedReason = null;
+        $oldStoredPath = null;
 
         try {
-            DB::transaction(function () use ($account, $post, $file, $storedPath, &$blockedReason): void {
+            DB::transaction(function () use (
+                $account,
+                $post,
+                $file,
+                $storedPath,
+                &$blockedReason,
+                &$oldStoredPath
+            ): void {
                 $lockedPost = Post::query()
                     ->where('post_id', $post->post_id)
                     ->lockForUpdate()
@@ -88,32 +108,64 @@ class JoinRequestController extends Controller
                     return;
                 }
 
-                $alreadyApplied = JoinRequest::query()
+                // Periksa apakah pengguna pernah mengajukan permintaan.
+                $existingRequest = JoinRequest::query()
                     ->where('post_id', $lockedPost->post_id)
                     ->where('account_id', $account->account_id)
-                    ->exists();
+                    ->lockForUpdate()
+                    ->first();
 
-                if ($alreadyApplied) {
+                // Permintaan pending atau accepted tidak boleh diajukan ulang.
+                if ($existingRequest && $existingRequest->request_status !== 'declined') {
                     $blockedReason = 'duplicate';
 
                     return;
                 }
 
-                $joinRequest = JoinRequest::create([
-                    'account_id' => $account->account_id,
-                    'post_id' => $lockedPost->post_id,
-                    'request_date' => now(),
-                    'request_status' => 'pending',
-                ]);
+                if ($existingRequest) {
+                    // Aktifkan kembali permintaan yang sebelumnya ditolak.
+                    $existingRequest->update([
+                        'request_date' => now(),
+                        'request_status' => 'pending',
+                    ]);
 
-                RequirementFile::create([
-                    'request_id' => $joinRequest->request_id,
+                    $joinRequest = $existingRequest;
+                } else {
+                    // Buat permintaan baru jika belum pernah mengajukan.
+                    $joinRequest = JoinRequest::create([
+                        'account_id' => $account->account_id,
+                        'post_id' => $lockedPost->post_id,
+                        'request_date' => now(),
+                        'request_status' => 'pending',
+                    ]);
+                }
+
+                // Periksa apakah berkas persyaratan sebelumnya sudah tersedia.
+                $requirementFile = RequirementFile::query()
+                    ->where('request_id', $joinRequest->request_id)
+                    ->first();
+
+                $fileData = [
                     'file_name' => $file->getClientOriginalName(),
                     'file_type' => $file->getClientOriginalExtension(),
                     'file_location' => $storedPath,
                     'upload_date' => now(),
-                ]);
+                ];
 
+                if ($requirementFile) {
+                    // Simpan lokasi berkas lama agar dapat dihapus setelah transaksi berhasil.
+                    $oldStoredPath = $requirementFile->file_location;
+
+                    // Perbarui berkas dengan unggahan terbaru.
+                    $requirementFile->update($fileData);
+                } else {
+                    RequirementFile::create([
+                        'request_id' => $joinRequest->request_id,
+                        ...$fileData,
+                    ]);
+                }
+
+                // Kirim notifikasi kepada pemilik postingan.
                 Notification::create([
                     'account_id' => $lockedPost->account_id,
                     'message' => "Permintaan bergabung baru dari {$account->full_name} untuk postingan \"{$lockedPost->title}\".",
@@ -139,6 +191,11 @@ class JoinRequestController extends Controller
             return $blockedReason === 'duplicate'
                 ? redirect()->route('posts.show', $post->post_id)->with('info', 'Kamu sudah mengirim permintaan untuk postingan ini.')
                 : redirect()->route('posts.show', $post->post_id)->with('error', 'Postingan ini sudah tidak menerima permintaan bergabung.');
+        }
+
+        // Hapus berkas lama hanya setelah transaksi database berhasil.
+        if ($oldStoredPath && $oldStoredPath !== $storedPath) {
+            StoredFile::deletePath($oldStoredPath, ['local']);
         }
 
         return redirect()
@@ -349,12 +406,13 @@ class JoinRequestController extends Controller
                 ->with('error', 'Postingan ini sudah tidak menerima permintaan bergabung.');
         }
 
-        $alreadyApplied = JoinRequest::query()
+        $existingRequest = JoinRequest::query()
             ->where('post_id', $post->post_id)
             ->where('account_id', $account->account_id)
-            ->exists();
+            ->first();
 
-        if ($alreadyApplied) {
+        // Pengajuan ulang hanya diperbolehkan jika permintaan sebelumnya ditolak.
+        if ($existingRequest && $existingRequest->request_status !== 'declined') {
             return redirect()
                 ->route('posts.show', $post->post_id)
                 ->with('info', 'Kamu sudah mengirim permintaan untuk postingan ini.');
