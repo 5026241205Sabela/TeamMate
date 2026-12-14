@@ -261,12 +261,23 @@ const updateCount = () => {
  */
 document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
     toggle.addEventListener('click', () => {
-        const input = document.getElementById(toggle.getAttribute('aria-controls'));
+        const input =
+            toggle.closest('.relative')?.querySelector('input') ??
+            document.getElementById(toggle.getAttribute('aria-controls'));
+
+        if (!input) {
+            return;
+        }
+
         const show = input.type === 'password';
+        const label = show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
 
         input.type = show ? 'text' : 'password';
         toggle.setAttribute('aria-pressed', String(show));
-        toggle.textContent = show ? 'Sembunyikan' : 'Lihat';
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+        toggle.querySelector('[data-eye-show]')?.classList.toggle('hidden', show);
+        toggle.querySelector('[data-eye-hide]')?.classList.toggle('hidden', !show);
     });
 });
 

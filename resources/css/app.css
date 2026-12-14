@@ -60,6 +60,12 @@
         caret-color: var(--color-sky-600);
     }
 
+    /* Hide Edge's native reveal button so it never overlaps our custom eye toggle. */
+    input[type='password']::-ms-reveal,
+    input[type='password']::-ms-clear {
+        display: none;
+    }
+
     :focus-visible {
         outline: 2px solid var(--color-sky-500);
         outline-offset: 2px;

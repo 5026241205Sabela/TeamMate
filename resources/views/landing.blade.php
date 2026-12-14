@@ -139,7 +139,7 @@
 
                         <x-form.input name="login" label="NIM / Email" type="text"
                             placeholder="Masukkan NIM atau email terdaftar" autocomplete="username" required />
-                        <x-form.input name="password" label="Kata Sandi" type="password" placeholder="Masukkan kata sandi"
+                        <x-form.input id="login-password" name="password" label="Kata Sandi" type="password" placeholder="Masukkan kata sandi"
                             autocomplete="current-password" required />
 
                         <div class="flex items-center justify-between text-sm">
@@ -194,7 +194,7 @@
                                 required>
                                 <x-slot:hint>Format PDF, JPG, atau PNG. Maks. 2 MB.</x-slot:hint>
                             </x-form.input>
-                            <x-form.input name="password" label="Kata Sandi" type="password"
+                            <x-form.input id="register-password" name="password" label="Kata Sandi" type="password"
                                 placeholder="Minimal 8 karakter" autocomplete="new-password" required />
                             <x-form.input name="password_confirmation" label="Konfirmasi Kata Sandi" type="password"
                                 placeholder="Ulangi kata sandi" autocomplete="new-password" required />
