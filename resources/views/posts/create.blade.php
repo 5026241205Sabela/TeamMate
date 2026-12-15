@@ -10,7 +10,7 @@
 
     <div class="page-body">
         <x-form.alerts class="mb-6" />
-        data yang dikirimkan dari form akan diproses oleh route 'posts.store' yang mengarah ke method store pada CompetitionPostController
+        data yang dikirimkan dari form akan diproses oleh route 'posts.store' yang mengarah ke method stores
         <form class="mx-auto max-w-3xl" action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 

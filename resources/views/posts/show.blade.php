@@ -254,7 +254,7 @@
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn-danger-solid">
-                        Ya, Hapus
+                        Confirm Deletion
                     </button>
                 </form>
             </div>
