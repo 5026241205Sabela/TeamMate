@@ -24,7 +24,6 @@
         <x-form.alerts class="mb-6" />
 
         <form
-            id="edit-post-form"
             class="mx-auto max-w-3xl"
             action="{{ route('posts.update', $post->post_id) }}"
             method="POST"
@@ -264,50 +263,6 @@
                 </button>
             </div>
         </form>
-
-        {{-- Modal Konfirmasi Edit --}}
-        <div
-            id="confirm-edit-modal"
-            class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-4"
-        >
-            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                <div class="mb-4 flex justify-center">
-                    <div class="flex size-14 items-center justify-center rounded-full bg-blue-50">
-                        <svg
-                            class="size-7 text-blue-600"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M12 8v4m0 4h.01M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
-                            />
-                        </svg>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <h2 class="text-lg font-bold text-navy-900">Simpan Perubahan?</h2>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                        Apakah kamu yakin ingin menyimpan perubahan pada postingan ini?
-                    </p>
-                </div>
-
-                <div class="mt-6 flex justify-center gap-3">
-                    <button type="button" id="cancel-edit-btn" class="btn">
-                        Batal
-                    </button>
-                    <button type="button" id="confirm-edit-btn" class="btn-primary">
-                        Ya, Simpan
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 @endsection
 
 @push('scripts')
@@ -411,36 +366,6 @@
         }
 
         syncMemberPresets();
-    });
-
-    // Modal konfirmasi sebelum menyimpan perubahan postingan
-    const editForm = document.getElementById('edit-post-form');
-    const confirmModal = document.getElementById('confirm-edit-modal');
-    const cancelEditBtn = document.getElementById('cancel-edit-btn');
-    const confirmEditBtn = document.getElementById('confirm-edit-btn');
-
-    let editConfirmed = false;
-
-    // Tampilkan modal ketika form akan disubmit
-    editForm?.addEventListener('submit', function (event) {
-        if (!editConfirmed) {
-            event.preventDefault();
-
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        }
-    });
-
-    // Tutup modal ketika pengguna memilih Batal
-    cancelEditBtn?.addEventListener('click', function () {
-        confirmModal.classList.add('hidden');
-        confirmModal.classList.remove('flex');
-    });
-
-    // Lanjutkan submit ketika pengguna memilih Ya, Simpan
-    confirmEditBtn?.addEventListener('click', function () {
-        editConfirmed = true;
-        editForm.requestSubmit();
     });
 </script>
 @endpush
