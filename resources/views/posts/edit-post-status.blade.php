@@ -29,12 +29,6 @@
             method="POST"
             enctype="multipart/form-data"
         >
-        <button type="submit" id="submit-edit-btn" class="btn-primary">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>Simpan Perubahan</span>
-        </button>
             @csrf
             @method('PATCH')
 
@@ -53,7 +47,9 @@
                         value="{{ old('title', $post->title) }}"
                         required
                     >
-                    @error('title') <div class="error-text">{{ $message }}</div> @enderror
+                    @error('title')
+                        <div class="error-text">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field-group">
@@ -71,10 +67,14 @@
                             </option>
                         @endforeach
                     </select>
+
                     @if ($categories->isEmpty())
                         <div class="error-text">Belum ada kategori di database. Tambahkan kategori terlebih dahulu.</div>
                     @endif
-                    @error('category_id') <div class="error-text">{{ $message }}</div> @enderror
+
+                    @error('category_id')
+                        <div class="error-text">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field-group">
@@ -88,7 +88,10 @@
                         placeholder="Ceritakan kompetisinya, rekan yang kamu cari, dan detail penting lainnya..."
                         required
                     >{{ old('description', $post->description) }}</textarea>
-                    @error('description') <div class="error-text">{{ $message }}</div> @enderror
+
+                    @error('description')
+                        <div class="error-text">{{ $message }}</div>
+                    @enderror
                 </div>
             </section>
 
@@ -119,8 +122,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-4.5-4.5L7 20" />
                             </svg>
                         </span>
+
                         <span class="upload-main" id="upload-label">Klik untuk mengganti poster</span>
                         <span class="upload-help">PNG, JPG, atau WEBP &mdash; maksimal 2 MB. Kosongkan jika tidak ingin mengganti poster.</span>
+
                         <input
                             class="file-input"
                             type="file"
@@ -133,14 +138,18 @@
                     <div id="poster-preview-wrap" hidden class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <div class="mb-2.5 flex items-center justify-between gap-2">
                             <span id="poster-file-meta" class="truncate font-mono text-xs font-medium text-slate-600"></span>
+
                             <button type="button" id="poster-clear-btn" class="text-xs font-semibold text-red-600 hover:underline">
                                 Batalkan Poster Baru
                             </button>
                         </div>
+
                         <div id="poster-preview-slot" class="flex justify-center overflow-hidden rounded-lg bg-white p-2"></div>
                     </div>
 
-                    @error('poster') <div class="error-text">{{ $message }}</div> @enderror
+                    @error('poster')
+                        <div class="error-text">{{ $message }}</div>
+                    @enderror
                 </div>
             </section>
 
@@ -178,18 +187,24 @@
                         >
                     </div>
 
-                    @error('needed_members') <div class="error-text">{{ $message }}</div> @enderror
+                    @error('needed_members')
+                        <div class="error-text">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field-group mb-0 border-t border-slate-100 pt-5">
                     <label class="field-label" for="member_criteria">Kriteria Anggota Tim</label>
+
                     <textarea
                         class="form-control"
                         id="member_criteria"
                         name="member_criteria"
                         placeholder="Pisahkan keahlian dengan koma agar tampil rapi sebagai tag (mis. UI/UX Designer, Laravel, Pitching) atau tulis kriteria lengkap..."
                     >{{ old('member_criteria', $post->member_criteria) }}</textarea>
-                    @error('member_criteria') <div class="error-text">{{ $message }}</div> @enderror
+
+                    @error('member_criteria')
+                        <div class="error-text">{{ $message }}</div>
+                    @enderror
                 </div>
             </section>
 
@@ -230,6 +245,7 @@
                             $isSelected = $currentStatus === $opt['value'];
                             $isDisabled = $opt['disabled'];
                         @endphp
+
                         <label
                             @class([
                                 'flex items-start gap-3.5 rounded-2xl border-2 p-4 transition',
@@ -246,6 +262,7 @@
                                 @if (! $isDisabled) required @endif
                                 class="mt-1 size-4 shrink-0 accent-brand"
                             >
+
                             <div>
                                 <div class="text-sm font-bold text-navy-900">{{ $opt['title'] }}</div>
                                 <div class="mt-0.5 text-xs leading-relaxed text-slate-600">{{ $opt['desc'] }}</div>
@@ -261,7 +278,8 @@
 
             <div class="form-actions">
                 <a href="{{ route('posts.index') }}" class="btn">Batal</a>
-                <button type="submit" class="btn-primary">
+
+                <button type="submit" id="submit-edit-btn" class="btn-primary">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
@@ -274,12 +292,14 @@
 
 @push('scripts')
 <script>
+    // Preview poster
     const posterInput = document.getElementById('poster');
     const previewWrap = document.getElementById('poster-preview-wrap');
     const previewSlot = document.getElementById('poster-preview-slot');
     const previewMeta = document.getElementById('poster-file-meta');
     const clearButton = document.getElementById('poster-clear-btn');
     const uploadLabel = document.getElementById('upload-label');
+
     let activeObjectUrl = null;
 
     function resetPosterPreview() {
@@ -334,6 +354,7 @@
         resetPosterPreview();
     });
 
+    // Preset jumlah anggota
     const membersInput = document.getElementById('needed_members');
     const memberPresets = document.querySelectorAll('[data-member-preset]');
 
