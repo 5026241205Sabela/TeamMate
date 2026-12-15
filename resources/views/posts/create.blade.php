@@ -11,14 +11,14 @@
 
     <div class="page-body">
         <x-form.alerts class="mb-6" />
-        data yang dikirimkan dari form akan diproses oleh route 'posts.store' yang mengarah ke method stores
+
         <form class="mx-auto max-w-3xl" action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <section class="form-card">
                 <div class="field-group">
                     <label class="field-label" for="title">
-                        Judul Kompetisi <span class="required">*</span> // field judul kompetisi yang wajib diisi
+                        Judul Kompetisi <span class="required">*</span>
                     </label>
                     <input
                         class="form-control"
@@ -30,7 +30,7 @@
                         value="{{ old('title') }}"
                         required
                     >
-                    @error('title') <div class="error-text">{{ $message }}</div> @enderror // menampilkan pesan kesalahan jika validasi judul gagal
+                    @error('title') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
 
                 <div class="field-group">
@@ -49,7 +49,7 @@
                         @endforeach
                     </select>
                     @if ($categories->isEmpty())
-                        <div class="error-text">Belum ada kategori di database. Tambahkan kategori terlebih dahulu.</div>
+                        <div class="error-text">Belum ada kategori di database</div>
                     @endif
                     @error('category_id') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
@@ -94,7 +94,7 @@
                             required
                         >
                     </label>
-                    // menampilkan pratinjau poster yang diunggah jika ada file yang dipilih
+
                     <div id="poster-preview-wrap" hidden class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <div class="mb-2.5 flex items-center justify-between gap-2">
                             <span id="poster-file-meta" class="truncate font-mono text-xs font-medium text-slate-600"></span>
@@ -123,7 +123,7 @@
                                 </button>
                             @endforeach
                         </div>
-                        // input field untuk memasukkan jumlah anggota secara manual jika preset tidak sesuai
+
                         <input
                             class="form-control shrink-0 text-center font-mono font-bold tabular-nums"
                             style="width: 5.5rem;"
@@ -152,7 +152,7 @@
                     @error('member_criteria') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
             </section>
-            // tombol aksi untuk membatalkan atau mengirimkan form
+
             <div class="form-actions">
                 <a href="{{ route('home') }}" class="btn">Batal</a>
                 <button type="submit" class="btn-primary">
