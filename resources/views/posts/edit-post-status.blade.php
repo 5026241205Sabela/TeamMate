@@ -28,8 +28,13 @@
             action="{{ route('posts.update', $post->post_id) }}"
             method="POST"
             enctype="multipart/form-data"
-            onsubmit="return confirm('Apakah Anda yakin ingin menyimpan perubahan pada postingan ini?');"
         >
+        <button type="submit" id="submit-edit-btn" class="btn-primary">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Simpan Perubahan</span>
+        </button>
             @csrf
             @method('PATCH')
 
