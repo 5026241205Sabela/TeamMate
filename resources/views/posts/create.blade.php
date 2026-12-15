@@ -1,8 +1,9 @@
-@extends('layouts.app') // menggunakan layout utama aplikasi untuk halaman ini
+@extends('layouts.app')
 
-@section('title', 'Buat Postingan Kompetisi | TeamMate') // mengatur judul halaman untuk SEO dan tampilan browser
+@section('title', 'Buat Postingan Kompetisi | TeamMate')
 
-@section('content') // memulai bagian konten utama halaman
+
+@section('content')
     <header class="page-header">
         <h1>Buat Postingan Kompetisi</h1>
         <p>Isi detail kompetisi untuk merekrut rekan tim.</p>
