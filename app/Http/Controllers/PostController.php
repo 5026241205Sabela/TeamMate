@@ -1,5 +1,5 @@
 <?php
-
+// import class dan dependencies
 namespace App\Http\Controllers;
 
 use App\Models\Category;
@@ -13,19 +13,17 @@ use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    /**
-     * Show the authenticated application homepage (recruitment feed + filters).
-     */
+    //method untuk menampilkan halaman utama aplikasi yang berisi feed rekrutmen dan filter
     public function home(Request $request): View|RedirectResponse
     {
-        $account = $request->user();
+        $account = $request->user(); // mengambil data akun pengguna yang sedang login
 
         if ($account?->isAdmin()) {
-            return to_route('admin.verifications.index');
+            return to_route('admin.verifications.index'); // jika akun adalah admin, arahkan ke halaman verifikasi admin
         }
 
         if ($account && ! $account->isApprovedByAdmin()) {
-            return to_route('verification.notice');
+            return to_route('verification.notice'); // jika akun belum disetujui oleh admin, arahkan ke halaman pemberitahuan verifikasi
         }
 
         $categories = Category::query()
@@ -34,7 +32,7 @@ class PostController extends Controller
 
         $posts = $this->queryActivePosts();
 
-        return view('home', [
+        return view('home', [ // render halaman utama dengan data kategori dan postingan
             'categories' => $categories,
             'posts' => $posts,
         ]);
@@ -44,7 +42,7 @@ class PostController extends Controller
      * Render the active open team posts as an HTML fragment for the homepage feed.
      */
     public function latest(Request $request): View
-    {
+    {//menampilkan postingan berdasarkan filter
         $keyword = trim($request->string('q')->toString());
         $categoryId = $request->integer('category_id');
 

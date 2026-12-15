@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+// import class dan dependencies
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\JoinRequest;
@@ -25,7 +25,7 @@ class CompetitionPostController extends Controller
     {
         $account = Auth::user();
 
-        abort_unless($account instanceof Account, 401);
+        abort_unless($account instanceof Account, 401);// jika akun tidak ditemukan, hentikan eksekusi dan kembalikan respons 401 Unauthorized
 
         return $account;
     }
@@ -62,7 +62,7 @@ class CompetitionPostController extends Controller
     public function show(int $id): View
     {
         $account = $this->authenticatedAccount();
-
+        // ambil data postingan berdasarkan id yang diberikan, termasuk relasi dengan akun, kategori, dan permintaan bergabung yang diterima
         $post = Post::with([
             'account:account_id,full_name,university,email,profile_photo',
             'category:category_id,category_name',
@@ -71,8 +71,8 @@ class CompetitionPostController extends Controller
             ->withCount('joinRequests')
             ->findOrFail($id);
 
-        $isOwner = (int) $post->account_id === (int) $account->account_id;
-
+        $isOwner = (int) $post->account_id === (int) $account->account_id;// periksa apakah akun yang sedang login adalah pemilik postingan
+        // jika bukan pemilik, periksa apakah akun sudah mengirim permintaan bergabung untuk postingan ini
         $existingRequest = $isOwner
             ? null
             : JoinRequest::where('post_id', $post->post_id)
@@ -321,14 +321,14 @@ class CompetitionPostController extends Controller
      * Display the Create Competition Post page.
      */
     public function create(): View
-    {
-        $this->authenticatedAccount();
+    {// menampilkan halaman untuk membuat postingan kompetisi baru
+        $this->authenticatedAccount();// pastikan pengguna sudah login dan memiliki akun yang valid
 
-        $categories = Category::query()
+        $categories = Category::query()// mengambil semua kategori kompetisi dari database
             ->orderBy('category_name')
             ->get();
 
-        return view('posts.create', [
+        return view('posts.create', [// render halaman create dengan data kategori yang diambil
             'categories' => $categories,
         ]);
     }
@@ -337,8 +337,8 @@ class CompetitionPostController extends Controller
      * Store a new competition post.
      */
     public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate(
+    {// memproses data yang dikirimkan setelah pengguna menekan tombol submit pada halaman create post
+        $validated = $request->validate(// validasi input dari pengguna
             [
                 'title' => ['required', 'string', 'max:255'],
                 'category_id' => [
@@ -356,7 +356,7 @@ class CompetitionPostController extends Controller
                 'needed_members' => ['required', 'integer', 'min:1', 'max:10'],
                 'member_criteria' => ['nullable', 'string'],
             ],
-            [
+            [// pesan kesalahan khusus untuk validasi input
                 'title.required' => 'Judul kompetisi wajib diisi.',
                 'title.max' => 'Judul kompetisi maksimal 255 karakter.',
                 'category_id.required' => 'Silakan pilih kategori kompetisi.',
@@ -379,13 +379,13 @@ class CompetitionPostController extends Controller
         // Upload the competition poster (saved locally and synced to shared database storage).
         $posterPath = StoredFile::storeUploaded($request->file('poster'), 'posters', 'public');
 
-        if (! $posterPath) {
+        if (! $posterPath) {// jika unggahan poster gagal, kembalikan ke halaman sebelumnya dengan pesan kesalahan
             return back()
                 ->withInput($request->except('poster'))
                 ->with('error', 'Poster gagal diunggah. Silakan coba lagi.');
         }
 
-        try {
+        try {// simpan data postingan baru ke database dalam transaksi untuk memastikan konsistensi data
             $post = DB::transaction(function () use ($validated, $posterPath, $account): Post {
                 return Post::create([
                     'account_id' => $account->account_id,
@@ -398,7 +398,7 @@ class CompetitionPostController extends Controller
                     'post_status' => 'active',
                 ]);
             });
-        } catch (Throwable $exception) {
+        } catch (Throwable $exception) {// jika terjadi kesalahan saat menyimpan data, hapus poster yang baru diunggah dan kembalikan ke halaman sebelumnya dengan pesan kesalahan
             StoredFile::deletePath($posterPath, ['public']);
 
             report($exception);
@@ -408,7 +408,7 @@ class CompetitionPostController extends Controller
                 ->with('error', 'Postingan gagal disimpan. Silakan coba lagi.');
         }
 
-        return redirect()
+        return redirect()// arahkan pengguna ke halaman utama setelah berhasil membuat postingan baru
             ->route('home')
             ->with('success', 'Postingan kompetisi berhasil diterbitkan!');
     }
