@@ -28,6 +28,7 @@
             action="{{ route('posts.update', $post->post_id) }}"
             method="POST"
             enctype="multipart/form-data"
+            onsubmit="return confirm('Apakah Anda yakin ingin menyimpan perubahan pada postingan ini?');"
         >
             @csrf
             @method('PATCH')
