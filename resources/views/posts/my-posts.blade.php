@@ -106,9 +106,20 @@
                                 <a href="{{ route('posts.show', $post->post_id) }}" class="btn text-xs">
                                     Lihat Detail
                                 </a>
-                                <a href="{{ route('posts.edit', $post->post_id) }}" class="btn-primary text-xs">
-                                    Edit
-                                </a>
+
+                                @if ($post->remainingSlots() > 0)
+                                    <a href="{{ route('posts.edit', $post->post_id) }}" class="btn-primary text-xs">
+                                        Edit
+                                    </a>
+                                @else
+                                    <span
+                                        class="btn text-xs bg-gray-300 text-gray-500 cursor-not-allowed opacity-70"
+                                        aria-disabled="true"
+                                        title="Postingan tidak dapat diedit karena kuota anggota sudah penuh."
+                                    >
+                                        Edit
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </article>
